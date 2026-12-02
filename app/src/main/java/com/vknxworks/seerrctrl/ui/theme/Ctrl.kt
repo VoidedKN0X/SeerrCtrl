@@ -131,14 +131,10 @@ object CtrlColors {
     val BarFill: Color @Composable @ReadOnlyComposable get() = p.barFill
 }
 
-/** Bundled fonts (SIL OFL 1.1, licences in assets/licenses). */
+/** The system font, and the bundled JetBrains Mono (SIL OFL 1.1, licence in assets/licenses). */
 object CtrlFonts {
-    val Grotesk = FontFamily(
-        instrumentSansFont(400),
-        instrumentSansFont(500),
-        instrumentSansFont(600),
-        instrumentSansFont(700),
-    )
+    /** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+    val Grotesk: FontFamily = FontFamily.Default
     val Mono = FontFamily(
         Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
         Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
