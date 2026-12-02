@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.components
 
+import com.vknxworks.seerrctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -78,7 +79,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted, strong: Boolean = false) {
     Text(
-        text.uppercase(), style = if (strong) CtrlType.LabelStrong else CtrlType.Label, color = color,
+        text, style = if (strong) CtrlType.LabelStrong else CtrlType.Label, color = color,
         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier,
     )
 }
@@ -273,8 +274,8 @@ fun CtrlBottomBar(
             tabs.forEach { t ->
                 val isSel = t.index == selected
                 val src = remember { MutableInteractionSource() }
-                val bg by animateColorAsState(if (isSel) CtrlColors.Accent else Color.Transparent, label = "tabBg")
-                val fg by animateColorAsState(if (isSel) CtrlColors.OnAccent else CtrlColors.Muted, label = "tabFg")
+                val bg by animateColorAsState(if (isSel) PulseColors.Strong else Color.Transparent, label = "tabBg")
+                val fg by animateColorAsState(if (isSel) PulseColors.OnStrong else CtrlColors.Muted, label = "tabFg")
                 Row(
                     Modifier
                         .height(48.dp)

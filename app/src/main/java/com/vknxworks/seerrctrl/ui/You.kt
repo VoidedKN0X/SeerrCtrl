@@ -136,8 +136,8 @@ fun ProfileButton() {
         ProfileAvatar(44.dp, MaterialTheme.typography.labelLarge)
         if (App.session.me != null) {
             Box(
-                Modifier.align(Alignment.BottomEnd).size(14.dp).clip(RoundedCornerShape(5.dp))
-                    .background(CtrlColors.Background).padding(2.dp).clip(RoundedCornerShape(3.dp)).background(CtrlColors.Accent)
+                Modifier.align(Alignment.BottomEnd).size(14.dp).clip(RoundedCornerShape(percent = 50))
+                    .background(CtrlColors.Background).padding(2.dp).clip(RoundedCornerShape(percent = 50)).background(CtrlColors.Accent)
             )
         }
     }
