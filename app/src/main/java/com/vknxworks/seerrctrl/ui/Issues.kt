@@ -195,7 +195,7 @@ fun IssueScreen(id: Int) {
     var editing by remember { mutableStateOf<JSONObject?>(null) }
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
         topBar = {
             BackBar(stringResource(R.string.issue_2, id), { nav.back() }) {

@@ -82,7 +82,7 @@ fun AppSettingsScreen() {
     val scope = rememberCoroutineScope()
     val snack = LocalSnackbar.current
 
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.settings), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.settings), { nav.back() }) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
             // The Ctrl / Signal look is dark only: the theme and wallpaper-colour choices are gone.
             SettingsSection(stringResource(R.string.group_appearance)) {

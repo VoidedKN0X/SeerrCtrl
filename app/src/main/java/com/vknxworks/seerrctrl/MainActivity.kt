@@ -189,7 +189,7 @@ class MainActivity : FragmentActivity() {
                         if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
-                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) { Root(this) }
+                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) { Root(this) }
                 }
             }
         }
@@ -369,7 +369,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     if (!showLock && request != null) PinRequestScreen(request)
     if (showLock) {
         // Opaque cover in the app's own window (also behind the system bars).
-        Surface(Modifier.fillMaxSize().clearAndSetSemantics { }.pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {}
+        Surface(Modifier.fillMaxSize().clearAndSetSemantics { }.pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {}
         // The lock itself is a full-screen window of its own. Dialogs, menus and sheets that were open when the
         // app locked are separate windows above the app's window, so the lock has to be one too to cover them.
         // Not while the activity is closing (swiped away from recent apps, for example): a new window for an

@@ -109,7 +109,7 @@ fun ProfileScreen(id: Int) {
     val canManage = !self && s.can(Perm.MANAGE_USERS)
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
         topBar = {
             BackBar(if (self) stringResource(R.string.your_profile) else load.value?.first?.str("displayName") ?: stringResource(R.string.user), { nav.back() }) {
@@ -189,7 +189,7 @@ fun StatCard(label: String, value: String, modifier: Modifier = Modifier, sub: S
 fun WatchlistScreen(userId: Int) {
     val nav = LocalNav.current
     val self = userId == App.session.userId
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.your_watchlist) else stringResource(R.string.watchlist), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.your_watchlist) else stringResource(R.string.watchlist), { nav.back() }) }) { pad ->
         PagedTileGrid(if (self) "/discover/watchlist" else "/user/$userId/watchlist", emptyMap(), Modifier.padding(pad))
     }
 }
@@ -204,7 +204,7 @@ fun BlocklistScreen() {
         delay(if (search.isEmpty()) 0 else 350)
         App.api.obj("/blocklist", mapOf("take" to 100, "search" to search.ifBlank { null })).objs("results")
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.blocklist), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.blocklist), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad)) {
             OutlinedTextField(
                 search, { search = it }, placeholder = { Text(stringResource(R.string.search_blocklist)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
@@ -275,7 +275,7 @@ fun UsersScreen() {
     LaunchedEffect(nearEnd) { if (nearEnd && users.isNotEmpty()) more() }
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
         topBar = {
             if (selected.isNotEmpty()) {
@@ -495,7 +495,7 @@ fun UserSettingsScreen(id: Int) {
         if (!self && s.can(Perm.MANAGE_USERS) && id != 1 || self) add(App.str(R.string.permissions))
     }
     var tab by remember { mutableIntStateOf(0) }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             PrimaryTabRow(tab) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1) }) } }
             when (tabs[tab]) {

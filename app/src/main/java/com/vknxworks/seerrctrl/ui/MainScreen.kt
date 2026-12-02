@@ -139,7 +139,7 @@ fun MainScreen() {
         Row(Modifier.fillMaxSize()) {
             NavigationRail(
                 Modifier.statusBarsPadding(),
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
             ) {
                 Spacer(Modifier.height(8.dp))
                 tabs.forEach { t ->

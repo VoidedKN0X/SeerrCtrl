@@ -299,7 +299,7 @@ fun DiscoverTab() {
                         CtrlHeroCard(
                             label = stringResource(if (manager) R.string.hero_pending_label else R.string.hero_yours_label),
                             trailingLabel = s.appTitle,
-                            value = "%02d".format(n),
+                            value = n.toString(),
                             onClick = { MainTab.selected = MainTab.REQUESTS },
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                         ) {
@@ -408,7 +408,7 @@ fun BrowseScreen(key: String) {
     var showFilters by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
             BackBar(spec.title, { nav.back() }, scroll = scroll) {
                 if (canSort) IconButton({ showFilters = true }) { Icon(Icons.Outlined.Tune, stringResource(R.string.filters)) }
