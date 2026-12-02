@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl.ui.components
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.seerrctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -251,14 +253,13 @@ fun CtrlBottomBar(
     ) {
         Row(
             Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .height(64.dp)
-                .clip(CtrlShapes.Card)
-                .background(CtrlColors.BarFill)
-                .border(1.dp, CtrlColors.ControlOutline, CtrlShapes.Card)
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                // Pulse: a floating pill only as wide as its tabs, translucent, with a soft shadow.
+                .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(PulseColors.Bar)
+                .padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { t ->
@@ -271,7 +272,7 @@ fun CtrlBottomBar(
                         .height(48.dp)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .pressScale(src, 0.9f)
-                        .clip(CtrlShapes.Button)
+                        .clip(RoundedCornerShape(percent = 50))
                         .background(bg)
                         .semantics(mergeDescendants = true) { this.selected = isSel; role = Role.Tab; contentDescription = t.label }
                         .clickable(src, indication = null) {

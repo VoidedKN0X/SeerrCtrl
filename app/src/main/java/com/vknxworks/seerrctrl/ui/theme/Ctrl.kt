@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.seerrctrl.R
 
 // "Ctrl / Signal": the look shared by every Ctrl app. Dark and light palettes that follow the device, one
-// accent colour, Instrument Sans for text and JetBrains Mono for numbers, labels and the wordmark.
+// accent colour, the system font for text and JetBrains Mono for numbers, labels and the wordmark.
 
 /** One Signal palette. [CtrlColors.Dark] and [CtrlColors.Light] are the two the app switches between. */
 @Immutable
@@ -256,13 +256,3 @@ internal val CtrlTypography: Typography = Typography().let { t ->
     )
 }
 
-/**
- * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
- * app uses, instead of a separate file for each.
- */
-@OptIn(ExperimentalTextApi::class)
-private fun instrumentSansFont(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)

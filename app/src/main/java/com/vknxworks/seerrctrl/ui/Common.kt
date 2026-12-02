@@ -266,7 +266,7 @@ fun rememberActions(): Actions {
 // ---------------- app bars ----------------
 
 /**
- * Top bar of detail screens in the Signal look: a 44 dp square back button and the title in Instrument Sans,
+ * Top bar of detail screens in the Signal look: a 44 dp square back button and the title in the system font,
  * with the screen's own actions on the right. No filled app bar. [scroll] is accepted for the screens that
  * pass one; the bar itself stays put.
  */

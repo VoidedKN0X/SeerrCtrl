@@ -155,7 +155,7 @@ fun TabTitle(title: String, modifier: Modifier = Modifier, trailing: @Composable
             ProfileButton()
         }
         Text(
-            title, style = CtrlType.Headline,
+            title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
         )
