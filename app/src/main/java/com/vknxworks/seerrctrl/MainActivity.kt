@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl
 
+import com.vknxworks.seerrctrl.ui.theme.PulseStatusBarHost
+import com.vknxworks.seerrctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.seerrctrl.ui.lock.GuardWindow
 import android.graphics.Color
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -166,26 +168,28 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         setContent {
             SeerrTheme {
-                // Follows the device theme: edge to edge over the app's background, with light bar icons in dark
-                // mode and dark ones in light mode.
-                val dark = isAppInDarkTheme()
-                LaunchedEffect(dark) {
-                    val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
-                    else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                    window.isNavigationBarContrastEnforced = false
+                PulseStatusBarHost(LocalCtrlColors.current.isDark) {
+                    // Follows the device theme: edge to edge over the app's background, with light bar icons in dark
+                    // mode and dark ones in light mode.
+                    val dark = isAppInDarkTheme()
+                    LaunchedEffect(dark) {
+                        val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                        else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                    // "Hide in screenshots"; sign-in, the lock and PIN screens and admin settings (API keys, passwords)
+                    // are always protected.
+                    val secure = App.lock.hideScreenshots || SecureScreen.active > 0
+                    // "Hide in recent apps", and always with the app lock on: a blank card instead of a snapshot.
+                    val blankRecents = App.lock.hideRecents || App.lock.pinSet
+                    LaunchedEffect(blankRecents) { setRecentsScreenshotEnabled(!blankRecents) }
+                    LaunchedEffect(secure) {
+                        if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(this) }
                 }
-                // "Hide in screenshots"; sign-in, the lock and PIN screens and admin settings (API keys, passwords)
-                // are always protected.
-                val secure = App.lock.hideScreenshots || SecureScreen.active > 0
-                // "Hide in recent apps", and always with the app lock on: a blank card instead of a snapshot.
-                val blankRecents = App.lock.hideRecents || App.lock.pinSet
-                LaunchedEffect(blankRecents) { setRecentsScreenshotEnabled(!blankRecents) }
-                LaunchedEffect(secure) {
-                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(this) }
             }
         }
     }
