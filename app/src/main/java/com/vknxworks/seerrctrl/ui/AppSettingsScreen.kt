@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.material.icons.outlined.Palette
+import com.vknxworks.seerrctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
@@ -136,6 +138,10 @@ fun AppSettingsScreen() {
                     stringResource(R.string.hide_recents_subtitle),
                     lock.hideRecents,
                 ) { lock.hideRecents = it }
+                ToggleItem(
+                    Icons.Outlined.Palette, stringResource(R.string.pulse_wallpaper),
+                    stringResource(R.string.pulse_wallpaper_subtitle), PulseAccent.enabled,
+                ) { PulseAccent.set(it) }
                 ToggleItem(
                     Icons.Outlined.AccountCircle, stringResource(R.string.profile_pictures_from_gravatar_and),
                     stringResource(R.string.gravatar_and_plex_see_your_ip),
