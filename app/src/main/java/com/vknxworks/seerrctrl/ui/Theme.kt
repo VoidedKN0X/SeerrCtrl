@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.theme.PulseAccent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,6 +49,8 @@ fun isAppInDarkTheme(): Boolean = isSystemInDarkTheme()
 
 @Composable
 fun SeerrTheme(content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (isAppInDarkTheme()) CtrlColors.Dark else CtrlColors.Light
     val scheme = remember(palette) { ctrlColorScheme(palette) }
     val status = remember(palette) { statusColors(palette) }

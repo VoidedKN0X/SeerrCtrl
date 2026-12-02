@@ -65,14 +65,7 @@ import com.vknxworks.seerrctrl.ui.theme.CtrlType
 /** "SEERR/CTRL": the app's name in mono capitals with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    Text(
-        buildAnnotatedString {
-            append(name.uppercase())
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark, color = CtrlColors.Text, modifier = modifier,
-    )
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** A mono, upper-case section label ("PRIVACY", "NODE · ONLINE"). */
@@ -128,15 +121,13 @@ fun CtrlSquareButton(
 @Composable
 fun CtrlCard(
     modifier: Modifier = Modifier,
-    padding: PaddingValues = PaddingValues(16.dp),
+    padding: PaddingValues = PaddingValues(vertical = 16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
             .clip(CtrlShapes.Card)
-            .background(CtrlColors.Surface)
-            .border(1.dp, CtrlColors.Outline, CtrlShapes.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
@@ -161,23 +152,22 @@ fun CtrlHeroCard(
         modifier
             .fillMaxWidth()
             .clip(CtrlShapes.Hero)
-            .background(CtrlColors.Accent)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(18.dp),
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CtrlLabel(label, Modifier.weight(1f), color = CtrlColors.OnAccent, strong = true)
-            if (trailingLabel != null) CtrlLabel(trailingLabel, color = CtrlColors.OnAccent, strong = true)
+            CtrlLabel(label, Modifier.weight(1f), color = CtrlColors.Text, strong = true)
+            if (trailingLabel != null) CtrlLabel(trailingLabel, color = CtrlColors.Text, strong = true)
         }
         Text(
             buildAnnotatedString {
                 append(value)
                 if (unit != null) withStyle(SpanStyle(fontSize = 28.sp)) { append(unit) }
             },
-            style = CtrlType.BigNumber, color = CtrlColors.OnAccent, maxLines = 1,
+            style = CtrlType.BigNumber, color = CtrlColors.Text, maxLines = 1,
         )
-        if (footer != null) CompositionLocalProvider(LocalContentColor provides CtrlColors.OnAccent) { footer() }
+        if (footer != null) CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { footer() }
     }
 }
 

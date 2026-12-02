@@ -2,6 +2,16 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.14.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+
+- **No more boxes.** Lists, settings groups, cards and stat tiles no longer sit in grey boxes: everything is straight on the background, separated by spacing and thin lines, like AdCtrl.
+- **The big card at the top is no longer a coloured box.** Its big number and text now sit straight on the background in white (black in light mode), with the accent kept for highlights.
+- **A simpler header.** The top of each tab shows "SeerrCtrl" small and grey instead of the capitalised wordmark.
+
 ## v1.13.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

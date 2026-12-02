@@ -619,7 +619,6 @@ private fun CollectionCard(c: JSONObject) {
     SectionHeader(stringResource(R.string.part_of_a_collection))
     Box(
         Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(110.dp).clip(CtrlShapes.Card)
-            .background(CtrlColors.Surface)
             .border(1.dp, CtrlColors.Outline, CtrlShapes.Card)
             .clickable { nav.go("collection/${c.int("id")}") }
     ) {

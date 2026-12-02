@@ -67,13 +67,11 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = gutter, vertical = 8.dp)) {
         if (title != null) {
-            CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         Column(
             Modifier.fillMaxWidth()
-                .clip(CtrlShapes.Card)
-                .background(CtrlColors.Surface)
-                .border(1.dp, CtrlColors.Outline, CtrlShapes.Card),
+                .clip(CtrlShapes.Card),
             content = content,
         )
         if (footer != null) {
@@ -81,7 +79,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

@@ -59,10 +59,10 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  * recolour the app); the rest come from the current palette ([Dark] or [Light], following the device).
  */
 object CtrlColors {
-    val AccentFill = Color(0xFF38BDF8)
+    val AccentFill get() = PulseAccent.fill(Color(0xFF38BDF8))
     private val OnAccentFill = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         accent = AccentFill,
         onAccent = OnAccentFill,
@@ -84,12 +84,12 @@ object CtrlColors {
         barFill = Color(0xE61C1D22), // surface at ~92 %
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         accent = AccentFill,
         onAccent = OnAccentFill,
         // The fill is too pale for text on white: a deeper shade of the same violet.
-        accentText = Color(0xFF0369A1),
+        accentText = PulseAccent.ink(Color(0xFF0369A1)),
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
         raised = Color(0xFFE9EBEF),

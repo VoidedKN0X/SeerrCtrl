@@ -304,7 +304,7 @@ fun DiscoverTab() {
                         ) {
                             Text(
                                 if (manager) pluralStringResource(R.plurals.hero_pending_line, n, n) else pluralStringResource(R.plurals.hero_yours_line, n, n),
-                                style = CtrlType.Data, color = CtrlColors.OnAccent,
+                                style = CtrlType.Data, color = CtrlColors.Text,
                             )
                         }
                     }
