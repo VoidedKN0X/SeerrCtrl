@@ -856,7 +856,7 @@ private fun LogsScreen() {
                     items(logs) { l ->
                         val lv = l.str("level") ?: "info"
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                            Column(Modifier.padding(10.dp)) {
+                            Column(Modifier.padding(14.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Pill(lv.uppercase(), when (lv) { "error" -> Status.declined; "warn" -> Status.pending; "debug" -> MaterialTheme.colorScheme.outline; else -> Status.processing })
                                     Spacer(Modifier.width(8.dp))

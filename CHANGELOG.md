@@ -2,6 +2,14 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.16.3 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+
+- **More room inside the request cards and the log entries.** The poster, title and requester in the request cards, and the text in the server log entries, sat 10dp from the card's edge, closer than in the design. They now have 14dp on every side.
+
 ## v1.16.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

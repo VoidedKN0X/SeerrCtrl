@@ -466,7 +466,7 @@ fun RequestMiniCard(r: JSONObject) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.width(280.dp).pressScale(src).clickable(src, null) { nav.openMedia(type, media.int("tmdbId")) },
     ) {
-        Row(Modifier.padding(10.dp)) {
+        Row(Modifier.padding(14.dp)) {
             Box(Modifier.width(56.dp).aspectRatio(2f / 3f).clip(CtrlShapes.Chip).background(CtrlColors.Raised)) {
                 App.session.tmdb(d.str("posterPath"), "w154")?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
