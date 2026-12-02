@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -407,12 +408,13 @@ fun BrowseScreen(key: String) {
     var showFilters by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             BackBar(spec.title, { nav.back() }, scroll = scroll) {
                 if (canSort) IconButton({ showFilters = true }) { Icon(Icons.Outlined.Tune, stringResource(R.string.filters)) }
             }
         },
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).pulseBackground(),
     ) { pad ->
         PagedTileGrid(spec.path, mediaFilter, Modifier.padding(pad))
     }

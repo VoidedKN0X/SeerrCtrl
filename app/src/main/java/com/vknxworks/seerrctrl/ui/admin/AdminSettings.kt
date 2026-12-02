@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.admin
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -124,7 +125,7 @@ fun AdminSettingsScreen() {
     SecureWindow()
     val nav = LocalNav.current
     val ms = App.session.mediaServer
-    Scaffold(topBar = { BackBar(stringResource(R.string.server_settings), { nav.back() }, subtitle = App.session.appTitle) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.server_settings), { nav.back() }, subtitle = App.session.appTitle) }) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = ListBottom) {
             item {
                 SettingsSection(stringResource(R.string.group_server)) {
@@ -238,7 +239,7 @@ private fun SettingsForm(
     val nav = LocalNav.current
     val act = rememberActions()
     val load = rememberLoad(path) { App.api.obj(path) }
-    Scaffold(topBar = { BackBar(title, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(title, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
@@ -273,7 +274,7 @@ private fun UsersSettings() {
     val nav = LocalNav.current
     val act = rememberActions()
     val load = rememberLoad("main-users") { App.api.obj("/settings/main") }
-    Scaffold(topBar = { BackBar(stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { main ->
             val subset = remember(main) {
                 val q = main.obj("defaultQuotas") ?: JSONObject()
@@ -345,7 +346,7 @@ private fun MediaServerSettings() {
         }
     }
 
-    Scaffold(topBar = { BackBar(ms.label, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(ms.label, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
@@ -415,7 +416,7 @@ private fun MediaServerSettings() {
 private fun ServicesScreen() {
     val nav = LocalNav.current
     val load = rememberLoad("services") { App.api.arr("/settings/radarr").objects() to App.api.arr("/settings/sonarr").objects() }
-    Scaffold(topBar = { BackBar(stringResource(R.string.services), { nav.back() }) { IconButton({ load.reload(silent = true) }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.services), { nav.back() }) { IconButton({ load.reload(silent = true) }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
         Loaded(load, Modifier.padding(pad)) { (radarr, sonarr) ->
             LazyColumn(Modifier.padding(pad), contentPadding = ListBottom) {
                 for ((kind, list) in listOf("radarr" to radarr, "sonarr" to sonarr)) {
@@ -467,7 +468,7 @@ private fun ServiceEditor(kind: String, id: Int?) {
     var test by remember { mutableStateOf<JSONObject?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = {
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = {
         BackBar(if (id == null) stringResource(R.string.add_server, label) else stringResource(R.string.edit_server, label), { nav.back() }) {
             if (id != null) IconButton({ confirmDelete = true }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
         }
@@ -568,7 +569,7 @@ private fun NotificationAgentsScreen() {
     val load = rememberLoad("agents") {
         agents.map { (k, l) -> Triple(k, l, try { App.api.obj("/settings/notifications/$k").bool("enabled") } catch (_: Exception) { false }) }
     }
-    Scaffold(topBar = { BackBar(stringResource(R.string.notifications), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.notifications), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { list ->
             LazyColumn(Modifier.padding(pad), contentPadding = ListBottom) {
                 item {
@@ -593,7 +594,7 @@ private fun NotificationAgentScreen(agent: String) {
     val name = agents.firstOrNull { it.first == agent }?.second ?: agent
     val path = "/settings/notifications/$agent"
     val load = rememberLoad(path) { App.api.obj(path) }
-    Scaffold(topBar = { BackBar(name, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(name, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
@@ -657,6 +658,8 @@ private fun DiscoverSlidersScreen() {
         list
     }
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         topBar = {
             BackBar(stringResource(R.string.discover_sliders), { nav.back() }) {
                 TextButton({ act.run(App.str(R.string.sliders_reset), onOk = { reload++ }) { App.api.get("/settings/discover/reset") } }) { Text(stringResource(R.string.reset)) }
@@ -743,7 +746,7 @@ private fun JobsScreen() {
     LaunchedEffect(load.value) {
         if (load.value?.first?.any { it.bool("running") } == true) { delay(3000); load.reload(silent = true) }
     }
-    Scaffold(topBar = { BackBar(stringResource(R.string.jobs_cache), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.jobs_cache), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
         Loaded(load, Modifier.padding(pad)) { (jobs, cache) ->
             LazyColumn(Modifier.padding(pad), contentPadding = ListBottom) {
                 item { SheetHeader(stringResource(R.string.jobs)) }
@@ -837,7 +840,7 @@ private fun LogsScreen() {
         if (search.isNotEmpty()) delay(350)
         App.api.arr("/settings/logs", mapOf("take" to take, "skip" to 0, "filter" to level, "search" to search.ifBlank { null })).objects()
     }
-    Scaffold(topBar = { BackBar(stringResource(R.string.logs), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.logs), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
         Column(Modifier.padding(pad)) {
             OutlinedTextField(
                 search, { search = it }, placeholder = { Text(stringResource(R.string.search_logs)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
@@ -883,7 +886,7 @@ private fun LogsScreen() {
 private fun AboutScreen() {
     val nav = LocalNav.current
     val load = rememberLoad("about") { App.api.obj("/settings/about") to (try { App.api.obj("/status") } catch (_: Exception) { JSONObject() }) }
-    Scaffold(topBar = { BackBar(stringResource(R.string.group_about), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.group_about), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { (about, status) ->
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
                 SettingsSection(stringResource(R.string.group_server)) {
@@ -921,7 +924,7 @@ private fun OverrideRulesScreen() {
     var reload by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<JSONObject?>(null) }
     val load = rememberLoad(reload) { App.api.arr("/overrideRule").objects() }
-    Scaffold(topBar = { BackBar(stringResource(R.string.override_rules), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.override_rules), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { rules ->
             LazyColumn(Modifier.padding(pad), contentPadding = ListBottom) {
                 item {

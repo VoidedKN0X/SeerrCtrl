@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -206,7 +207,7 @@ fun PushSetupScreen() {
     var checking by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Scaffold(topBar = { BackBar(stringResource(R.string.push_setup), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.push_setup), { nav.back() }) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
             if (endpoint == null) {
                 Text(

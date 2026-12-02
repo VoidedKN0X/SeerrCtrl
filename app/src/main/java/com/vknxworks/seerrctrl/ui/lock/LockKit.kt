@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.lock
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -284,7 +285,7 @@ fun PinPadScreen(
     // The PIN pad is never in screenshots, screen recordings or casting, whatever the app's setting says:
     // a recording would show which keys were pressed.
     KeepOutOfScreenshots()
-    Surface(Modifier.fillMaxSize(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())
                 .padding(start = 32.dp, end = 32.dp, top = 40.dp, bottom = 24.dp),

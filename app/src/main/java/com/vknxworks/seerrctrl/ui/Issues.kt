@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -194,6 +195,8 @@ fun IssueScreen(id: Int) {
     var editing by remember { mutableStateOf<JSONObject?>(null) }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         topBar = {
             BackBar(stringResource(R.string.issue_2, id), { nav.back() }) {
                 val i = load.value

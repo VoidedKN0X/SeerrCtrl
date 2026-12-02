@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -282,7 +283,7 @@ fun BackBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .pulseBackground()
             .statusBarsPadding()
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
             .heightIn(min = 48.dp),
