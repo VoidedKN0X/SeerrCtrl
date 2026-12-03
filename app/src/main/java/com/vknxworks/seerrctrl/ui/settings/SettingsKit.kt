@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.seerrctrl.ui.settings
+import com.vknxworks.seerrctrl.ui.theme.glass
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,7 +75,7 @@ fun Group(
         }
         Column(
             Modifier.fillMaxWidth()
-                .clip(CtrlShapes.Card),
+                .glass(),
             content = content,
         )
         if (footer != null) {

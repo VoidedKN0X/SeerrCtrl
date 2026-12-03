@@ -1,4 +1,9 @@
 package com.vknxworks.seerrctrl.ui.components
+import com.vknxworks.seerrctrl.ui.theme.islandToggle
+import com.vknxworks.seerrctrl.ui.theme.islandTrack
+import com.vknxworks.seerrctrl.ui.theme.islandBar
+import com.vknxworks.seerrctrl.ui.theme.islandInset
+import com.vknxworks.seerrctrl.ui.theme.glass
 
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -129,9 +134,9 @@ fun CtrlCard(
 ) {
     Column(
         modifier
-            .clip(CtrlShapes.Card)
+            .glass()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(padding),
+            .padding(padding).islandInset(padding),
         content = content,
     )
 }
@@ -200,10 +205,10 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOffTrack, label = "track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "knobX")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "knobX")
     val toggle = if (onCheckedChange != null) {
-        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
     } else Modifier
     Box(
         modifier
@@ -211,7 +216,7 @@ fun CtrlSwitch(
             .alpha(if (enabled) 1f else 0.4f)
             .size(52.dp, 32.dp)
             .clip(RoundedCornerShape10)
-            .background(track)
+            .islandTrack(checked, track)
             .padding(4.dp),
     ) {
         Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape7).background(knob))
@@ -256,7 +261,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -264,8 +269,8 @@ fun CtrlBottomBar(
             tabs.forEach { t ->
                 val isSel = t.index == selected
                 val src = remember { MutableInteractionSource() }
-                val bg by animateColorAsState(if (isSel) PulseColors.Strong else Color.Transparent, label = "tabBg")
-                val fg by animateColorAsState(if (isSel) PulseColors.OnStrong else CtrlColors.Muted, label = "tabFg")
+                val bg by animateColorAsState(if (isSel) PulseColors.TabFill else Color.Transparent, label = "tabBg")
+                val fg by animateColorAsState(if (isSel) PulseColors.TabInk else CtrlColors.Muted, label = "tabFg")
                 Row(
                     Modifier
                         .height(48.dp)

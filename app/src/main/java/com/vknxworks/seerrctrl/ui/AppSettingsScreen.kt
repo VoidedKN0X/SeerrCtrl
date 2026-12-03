@@ -144,6 +144,10 @@ fun AppSettingsScreen() {
                     stringResource(R.string.pulse_wallpaper_subtitle), PulseAccent.enabled,
                 ) { PulseAccent.set(it) }
                 ToggleItem(
+                    Icons.Outlined.Layers, stringResource(R.string.island_reduce_transparency),
+                    stringResource(R.string.island_reduce_transparency_subtitle), PulseAccent.reduceTransparency,
+                ) { PulseAccent.changeReduceTransparency(it) }
+                ToggleItem(
                     Icons.Outlined.AccountCircle, stringResource(R.string.profile_pictures_from_gravatar_and),
                     stringResource(R.string.gravatar_and_plex_see_your_ip),
                     s.externalAvatars,
