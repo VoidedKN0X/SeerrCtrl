@@ -62,7 +62,15 @@ object CtrlColors {
     val AccentFill get() = PulseAccent.fill(Color(0xFF38BDF8))
     private val OnAccentFill = Color(0xFF000000)
 
-    val Dark get() = CtrlPalette(
+    /** The app's own colour: the seed of every tone when wallpaper colours are off or unavailable. */
+    private val TonalSeed = Color(0xFF38BDF8)
+
+    /** Ctrl Tonal: the palettes below with their tones from the wallpaper (or [TonalSeed]). */
+    val Dark: CtrlPalette get() = BaseDark.withTonal(PulseAccent.tonal(TonalSeed, true))
+
+    val Light: CtrlPalette get() = BaseLight.withTonal(PulseAccent.tonal(TonalSeed, false))
+
+    private val BaseDark get() = CtrlPalette(
         isDark = true,
         accent = AccentFill,
         onAccent = OnAccentFill,
@@ -84,7 +92,7 @@ object CtrlColors {
         barFill = Color(0xE61C1D22), // surface at ~92 %
     )
 
-    val Light get() = CtrlPalette(
+    private val BaseLight get() = CtrlPalette(
         isDark = false,
         accent = AccentFill,
         onAccent = OnAccentFill,
@@ -252,3 +260,18 @@ internal val CtrlTypography: Typography = Typography().let { t ->
     )
 }
 
+/** Ctrl Tonal: a palette with its backgrounds, text, accent text and controls taken from [t]. */
+private fun CtrlPalette.withTonal(t: Tonal) = copy(
+    accentText = t.primary,
+    background = t.background,
+    surface = t.surface,
+    raised = t.raised,
+    outline = t.raised,
+    controlOutline = t.highest,
+    divider = t.raised,
+    text = t.text,
+    muted = t.muted,
+    switchOffTrack = t.highest,
+    progressTrack = t.raised,
+    pinEmpty = t.highest,
+)
