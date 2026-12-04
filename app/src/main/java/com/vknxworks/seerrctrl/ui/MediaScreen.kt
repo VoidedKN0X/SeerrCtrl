@@ -1,4 +1,7 @@
 package com.vknxworks.seerrctrl.ui
+import androidx.compose.material.icons.outlined.HourglassTop
+import com.vknxworks.seerrctrl.ui.theme.EggKind
+import com.vknxworks.seerrctrl.ui.theme.rememberEgg
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -415,6 +418,15 @@ private fun ActionRow(
                 Button({ onRequest(false) }, Modifier.height(52.dp)) {
                     Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(6.dp))
                     Text(if (tv && status != MediaStatus.Unknown && status != MediaStatus.Deleted) stringResource(R.string.request_more) else stringResource(R.string.request))
+                }
+            }
+            // Easter egg: poke a title that's already on its way three times and Yoda has a word.
+            if (!requestable(status) && (status == MediaStatus.Pending || status == MediaStatus.Processing)) {
+                val padawan = rememberEgg()
+                val patience = stringResource(R.string.egg_padawan)
+                var pokes by remember { mutableStateOf(0) }
+                OutlinedButton({ pokes++; if (pokes % 3 == 0) padawan.fire(patience, EggKind.Note) }, Modifier.height(52.dp)) {
+                    Icon(Icons.Outlined.HourglassTop, null); Spacer(Modifier.width(6.dp)); Text(status.label)
                 }
             }
             if (can4k && requestable(status4k)) {
