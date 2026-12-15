@@ -240,7 +240,7 @@ private val RoundedCornerShape3 = androidx.compose.foundation.shape.RoundedCorne
 data class CtrlTab(val index: Int, val icon: ImageVector, val label: String, val badge: Int = 0)
 
 /**
- * Floating bottom bar: 64 dp tall, 20 dp from the sides and 28 dp above the navigation bar. The selected tab
+ * Floating bottom bar: 64 dp tall, 20 dp from the sides and 12 dp above the navigation bar. The selected tab
  * is an accent block with icon and label; the others are icons only.
  */
 @Composable
@@ -252,7 +252,7 @@ fun CtrlBottomBar(
 ) {
     val haptics = LocalHapticFeedback.current
     Box(
-        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Row(
@@ -302,5 +302,5 @@ fun CtrlBottomBar(
     }
 }
 
-/** Bottom padding that keeps content clear of [CtrlBottomBar] (64 dp + 28 dp margin + the navigation bar). */
-val CtrlBottomBarClearance: Dp = 148.dp
+/** Bottom padding that keeps content clear of [CtrlBottomBar] (64 dp + 12 dp margin + the navigation bar). */
+val CtrlBottomBarClearance: Dp = 132.dp

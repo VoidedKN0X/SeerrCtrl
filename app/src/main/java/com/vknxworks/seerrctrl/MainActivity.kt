@@ -352,7 +352,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                 AdaptiveShell(activity, ::logout)
                 ServerTrustPrompts(onLogout = ::logout)
             }
-            SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp)) { data ->
+            SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp)) { data ->
                 androidx.compose.material3.Snackbar(
                     data,
                     shape = com.vknxworks.seerrctrl.ui.theme.CtrlShapes.Control,
