@@ -1,4 +1,6 @@
 package com.vknxworks.seerrctrl.ui.components
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.vknxworks.seerrctrl.ui.theme.islandToggle
 import com.vknxworks.seerrctrl.ui.theme.islandTrack
 import com.vknxworks.seerrctrl.ui.theme.islandBar
@@ -272,7 +274,9 @@ fun CtrlBottomBar(
                 val bg by animateColorAsState(if (isSel) PulseColors.TabFill else Color.Transparent, label = "tabBg")
                 val fg by animateColorAsState(if (isSel) PulseColors.TabInk else CtrlColors.Muted, label = "tabFg")
                 Row(
-                    Modifier
+                    // The selected tab's label gives way first (big fonts, display size, long translations): the
+                    // other tabs keep their 48 dp and are never squeezed out of the bar.
+                    (if (isSel) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .pressScale(src, 0.9f)
@@ -292,9 +296,15 @@ fun CtrlBottomBar(
                     }) {
                         Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 21.dp), tint = fg)
                     }
-                    if (isSel) {
+                    // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
+                    // TalkBack either way.
+                    var labelFits by remember(t.label) { mutableStateOf(true) }
+                    if (isSel && labelFits) {
                         Spacer(Modifier.width(8.dp))
-                        Text(t.label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
+                        Text(
+                            t.label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, softWrap = false,
+                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                        )
                     }
                 }
             }

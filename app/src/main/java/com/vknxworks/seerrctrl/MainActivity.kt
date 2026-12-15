@@ -1,4 +1,9 @@
 package com.vknxworks.seerrctrl
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
 
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import com.vknxworks.seerrctrl.ui.theme.PulseStatusBarHost
@@ -109,8 +114,15 @@ import androidx.compose.ui.res.stringResource
 
 // FragmentActivity (a ComponentActivity) is required by the fingerprint prompt.
 class MainActivity : FragmentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        handledIntents.taken(intent)
         takeRoute(intent)
     }
 
@@ -164,8 +176,15 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
+        // Release builds keep the normal autofill behaviour.
+        if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         App.init(this)
-        takeRoute(intent)
+        // Not again after a rotation; an intent that reopened the app after Android ended its process is taken.
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
+            takeRoute(intent)
+        }
         enableEdgeToEdge()
         setContent {
             SeerrTheme {
@@ -410,7 +429,9 @@ private fun AdaptiveShell(activity: FragmentActivity, logout: () -> Unit) {
     val hinge = layoutInfo?.displayFeatures?.filterIsInstance<FoldingFeature>()
         ?.firstOrNull { it.orientation == FoldingFeature.Orientation.VERTICAL && it.isSeparating }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the screens keep clear of
+    // them (the background still runs edge to edge).
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(sideInsets())) {
         val width = maxWidth
         val twoPane = width >= 700.dp
         MainTab.rail = width >= 600.dp
@@ -484,3 +505,8 @@ private fun EmptyPane() {
         Text(stringResource(R.string.pick_something_on_the_left), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+@Composable
+private fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
+    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)

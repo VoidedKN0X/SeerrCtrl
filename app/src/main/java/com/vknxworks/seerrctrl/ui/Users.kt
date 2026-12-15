@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl.ui
+import com.vknxworks.seerrctrl.ui.components.NoAutofill
 
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.clickable
@@ -382,6 +383,7 @@ private fun CreateUserDialog(onDismiss: () -> Unit, onDone: () -> Unit) {
         title = { Text(stringResource(R.string.create_local_user)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                NoAutofill() // Someone else's new password isn't a login to save in a password manager.
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.display_name)) }, singleLine = true)
                 OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                 OutlinedTextField(
@@ -590,6 +592,7 @@ private fun PasswordSettings(id: Int, self: Boolean) {
                 if (has) stringResource(R.string.change_the_password_used_for_signing) else stringResource(R.string.this_account_has_no_seerr_password),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            NoAutofill(enabled = !self) // Another user's password isn't a login of yours to save in a password manager.
             if (has && self) OutlinedTextField(current, { current = it }, label = { Text(stringResource(R.string.current_password)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = PasswordKeyboard, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(new1, { new1 = it }, label = { Text(stringResource(R.string.new_password_8_characters)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = PasswordKeyboard, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(new2, { new2 = it }, label = { Text(stringResource(R.string.repeat_new_password)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = PasswordKeyboard, modifier = Modifier.fillMaxWidth(),

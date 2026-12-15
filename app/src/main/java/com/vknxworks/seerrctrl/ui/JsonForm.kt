@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl.ui
+import com.vknxworks.seerrctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -188,6 +189,7 @@ private fun TextInput(
 ) {
     var show by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        NoAutofill(enabled = secret) // A service's API key isn't a login to save in a password manager.
         OutlinedTextField(
             value = value, onValueChange = onChange, label = { Text(label) }, readOnly = readOnly, enabled = !readOnly,
             singleLine = !multiline, minLines = if (multiline) 3 else 1,
