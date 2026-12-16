@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl.ui
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.NoAutofill
 
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
@@ -499,7 +500,7 @@ fun UserSettingsScreen(id: Int) {
     var tab by remember { mutableIntStateOf(0) }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            PrimaryTabRow(tab) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1) }) } }
+            PrimaryTabRow(tab) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) }) } }
             when (tabs[tab]) {
                 App.str(R.string.general) -> GeneralSettings(id)
                 App.str(R.string.password) -> PasswordSettings(id, self)

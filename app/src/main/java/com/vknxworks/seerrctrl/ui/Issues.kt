@@ -128,8 +128,8 @@ fun IssuesTab() {
     Column(Modifier.fillMaxSize()) {
         TabTitle(stringResource(R.string.issues))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("open" to App.str(R.string.open), "resolved" to App.str(R.string.resolved), "all" to App.str(R.string.all)).forEach { (k, l) -> FilterChip(filter == k, { filter = k }, label = { Text(l, maxLines = 1) }) }
-            FilterChip(sort == "modified", { sort = if (sort == "added") "modified" else "added" }, label = { Text(stringResource(R.string.recently_changed), maxLines = 1) })
+            listOf("open" to App.str(R.string.open), "resolved" to App.str(R.string.resolved), "all" to App.str(R.string.all)).forEach { (k, l) -> FilterChip(filter == k, { filter = k }, label = { Text(l, maxLines = 1, overflow = TextOverflow.Ellipsis) }) }
+            FilterChip(sort == "modified", { sort = if (sort == "added") "modified" else "added" }, label = { Text(stringResource(R.string.recently_changed), maxLines = 1, overflow = TextOverflow.Ellipsis) })
         }
         PullToRefreshBox(false, { reloadKey++ }, Modifier.fillMaxSize()) {
             LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = CtrlBottomBarClearance), verticalArrangement = Arrangement.spacedBy(10.dp)) {

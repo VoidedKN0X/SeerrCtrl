@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.CtrlBottomBar
 import com.vknxworks.seerrctrl.ui.components.CtrlTab
 import com.vknxworks.seerrctrl.ui.theme.CtrlColors
@@ -147,7 +148,7 @@ fun MainScreen() {
                         selected = MainTab.selected == t.index,
                         onClick = { MainTab.selected = t.index },
                         icon = { TabIcon(t) },
-                        label = { Text(t.label, maxLines = 1) },
+                        label = { Text(t.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         colors = NavigationRailItemDefaults.colors(
                             selectedIconColor = CtrlColors.OnAccent,
                             selectedTextColor = CtrlColors.AccentText,
@@ -206,7 +207,7 @@ fun SearchTab() {
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp),
         )
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SearchKind.entries.forEach { k -> FilterChip(kind == k, { kind = k }, label = { Text(k.label, maxLines = 1) }) }
+            SearchKind.entries.forEach { k -> FilterChip(kind == k, { kind = k }, label = { Text(k.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }) }
         }
         if (debounced.isEmpty()) {
             SearchShortcuts()

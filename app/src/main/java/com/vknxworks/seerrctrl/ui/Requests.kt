@@ -149,15 +149,15 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            requestFilters.forEach { (k, l) -> FilterChip(filter == k, { filter = k }, label = { Text(l, maxLines = 1) }) }
+            requestFilters.forEach { (k, l) -> FilterChip(filter == k, { filter = k }, label = { Text(l, maxLines = 1, overflow = TextOverflow.Ellipsis) }) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("all" to App.str(R.string.movies_series), "movie" to App.str(R.string.movies), "tv" to App.str(R.string.series_2)).forEach { (k, l) ->
-                FilterChip(mediaType == k, { mediaType = k }, label = { Text(l, maxLines = 1) })
+                FilterChip(mediaType == k, { mediaType = k }, label = { Text(l, maxLines = 1, overflow = TextOverflow.Ellipsis) })
             }
-            FilterChip(sort == "modified", { sort = if (sort == "added") "modified" else "added" }, label = { Text(stringResource(R.string.recently_changed), maxLines = 1) })
+            FilterChip(sort == "modified", { sort = if (sort == "added") "modified" else "added" }, label = { Text(stringResource(R.string.recently_changed), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             if (manager && (selecting || items.any { RequestStatus.of(it.int("status")) == RequestStatus.Pending })) {
-                FilterChip(selecting, { if (selecting) stopSelecting() else selecting = true }, label = { Text(stringResource(R.string.select_several), maxLines = 1) })
+                FilterChip(selecting, { if (selecting) stopSelecting() else selecting = true }, label = { Text(stringResource(R.string.select_several), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             }
         }
         if (selecting) {
@@ -473,7 +473,7 @@ fun RequestMiniCard(r: JSONObject) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(d.str("title") ?: d.str("name") ?: "…", fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(by.str("displayName") ?: "", style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+                Text(by.str("displayName") ?: "", style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 RequestPill(RequestStatus.of(r.int("status")))
             }
         }

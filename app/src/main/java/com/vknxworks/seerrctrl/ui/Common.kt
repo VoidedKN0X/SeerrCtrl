@@ -478,7 +478,7 @@ fun SignalRow(
                 Icon(icon, null, Modifier.size(20.dp), tint = CtrlColors.Muted)
                 Spacer(Modifier.width(14.dp))
             } else if (lead != null) {
-                Text(lead, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, modifier = Modifier.widthIn(min = 30.dp))
+                Text(lead, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(min = 30.dp))
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f)) {

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.AlertDialog
 import com.vknxworks.seerrctrl.ui.components.Button
 import androidx.compose.material3.FilledIconButton
@@ -119,7 +120,7 @@ fun PersonScreen(id: Int) {
                         }
                         p.str("biography")?.let { bio ->
                             Text(
-                                bio, style = MaterialTheme.typography.bodyMedium, maxLines = if (bioOpen) Int.MAX_VALUE else 6,
+                                bio, style = MaterialTheme.typography.bodyMedium, maxLines = if (bioOpen) Int.MAX_VALUE else 6, overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(top = 12.dp).animateContentSize().clickable { bioOpen = !bioOpen },
                             )
                         }

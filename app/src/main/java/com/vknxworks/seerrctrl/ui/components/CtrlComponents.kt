@@ -74,7 +74,7 @@ import com.vknxworks.seerrctrl.ui.theme.CtrlType
 /** "SEERR/CTRL": the app's name in mono capitals with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A mono, upper-case section label ("PRIVACY", "NODE · ONLINE"). */
@@ -173,7 +173,7 @@ fun CtrlHeroCard(
                 append(value)
                 if (unit != null) withStyle(SpanStyle(fontSize = 28.sp)) { append(unit) }
             },
-            style = CtrlType.BigNumber, color = CtrlColors.Text, maxLines = 1,
+            style = CtrlType.BigNumber, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.BigNumber.fontSize * 0.6f, maxFontSize = CtrlType.BigNumber.fontSize, stepSize = 1.sp),
         )
         if (footer != null) CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { footer() }
     }
@@ -190,7 +190,7 @@ fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
 fun CtrlStatus(text: String, color: Color, modifier: Modifier = Modifier, dotFirst: Boolean = false) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (dotFirst) CtrlDot(color)
-        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1)
+        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!dotFirst) CtrlDot(color)
     }
 }

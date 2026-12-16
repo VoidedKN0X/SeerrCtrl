@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.Button
 import com.vknxworks.seerrctrl.ui.components.Card
 import androidx.compose.material3.CardDefaults
@@ -259,7 +260,7 @@ private fun SignIn(pub: JSONObject, onSignedIn: (Any?) -> Unit, openUrl: (String
                 PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     methods.forEachIndexed { i, m ->
                         val label = if (m == Method.MediaServer) type.label else m.label
-                        Tab(i == tab, { tab = i }, text = { Text(label, maxLines = 1) })
+                        Tab(i == tab, { tab = i }, text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) })
                     }
                 }
             }
