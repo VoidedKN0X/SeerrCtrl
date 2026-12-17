@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/SeerrCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-discover.png" width="200" alt="Discover">
+<img src=".github/assets/screenshots/2-requests.png" width="200" alt="Requests">
+<img src=".github/assets/screenshots/3-trending.png" width="200" alt="Trending">
+<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
+</p>
+
 ## Features
 
 - **Sign in** with Jellyfin/Emby (including Quick Connect), Plex, or a Seerr account
