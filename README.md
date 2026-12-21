@@ -147,6 +147,10 @@ Apart from your own Seerr server, SeerrCtrl only contacts:
 
 Nothing is backed up: SeerrCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/SeerrCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## How SeerrCtrl is made
 
 SeerrCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
