@@ -175,6 +175,7 @@
     <string name="untitled">Zonder titel</string>
     <string name="plex_answered_http">Plex antwoordde met HTTP %1$s</string>
     <string name="refusing_an_unencrypted_connection">Een onversleutelde verbinding met %1$s wordt geweigerd</string>
+    <string name="http_public_refused">%1$s staat op het internet en gebruikt gewoon HTTP. SeerrCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>
     <string name="refusing_a_redirect_to_another_server">Je server verwees dit verzoek door naar %1$s. SeerrCtrl stuurt het niet naar een andere server.</string>
     <string name="wrong_username_or_password">Verkeerde gebruikersnaam of verkeerd wachtwoord</string>
     <string name="the_sign_in_token_was_rejected">Het aanmeldtoken is geweigerd</string>
@@ -1015,4 +1016,5 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_padawan">Geduld, jonge padawan ⏳</string>
+    <string name="play_in_jellyctrl">Afspelen in JellyCtrl</string>
 </resources>

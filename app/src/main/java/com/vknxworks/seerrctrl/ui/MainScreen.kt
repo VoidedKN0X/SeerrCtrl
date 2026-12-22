@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.seerrctrl.ui.theme.islandSource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -124,7 +126,9 @@ fun MainScreen() {
 
     BackHandler(MainTab.selected != MainTab.DISCOVER) { MainTab.selected = MainTab.DISCOVER }
 
-    val content: @Composable () -> Unit = {
+    // One content for both layouts: turning the phone (bar <-> side rail) keeps every tab as it was.
+    val content = remember {
+      androidx.compose.runtime.movableContentOf {
         AnimatedContent(MainTab.selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
             when (t) {
                 MainTab.SEARCH -> SearchTab()
@@ -134,7 +138,10 @@ fun MainScreen() {
                 else -> DiscoverTab()
             }
         }
+      }
     }
+    // The tab you're already on: back to the top of its page.
+    fun select(index: Int) { if (index == MainTab.selected) TabReselect.fire(index) else MainTab.selected = index }
 
     if (MainTab.rail) {
         Row(Modifier.fillMaxSize()) {
@@ -146,9 +153,9 @@ fun MainScreen() {
                 tabs.forEach { t ->
                     NavigationRailItem(
                         selected = MainTab.selected == t.index,
-                        onClick = { MainTab.selected = t.index },
+                        onClick = { select(t.index) },
                         icon = { TabIcon(t) },
-                        label = { Text(t.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(t.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         colors = NavigationRailItemDefaults.colors(
                             selectedIconColor = CtrlColors.OnAccent,
                             selectedTextColor = CtrlColors.AccentText,
@@ -164,11 +171,12 @@ fun MainScreen() {
     } else {
         // Content runs edge to edge under the floating tab bar.
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().statusBarsPadding()) { content() }
+            // The bar blurs what is drawn in this box.
+            Box(Modifier.fillMaxSize().islandSource().statusBarsPadding()) { content() }
             CtrlBottomBar(
                 tabs = tabs.map { CtrlTab(it.index, it.icon, it.label, it.badge) },
                 selected = MainTab.selected,
-                onSelect = { MainTab.selected = it },
+                onSelect = { select(it) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
@@ -182,8 +190,10 @@ private fun TabIcon(t: TabDef) {
 
 // ---------------- search ----------------
 
-private enum class SearchKind(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    All(App.str(R.string.all), Icons.Outlined.Search), Keyword(App.str(R.string.keywords), Icons.Outlined.Tag), Company(App.str(R.string.studios), Icons.Outlined.WorkOutline)
+private enum class SearchKind(private val labelRes: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    All(R.string.all, Icons.Outlined.Search), Keyword(R.string.keywords, Icons.Outlined.Tag), Company(R.string.studios, Icons.Outlined.WorkOutline);
+
+    val label: String get() = App.str(labelRes)
 }
 
 @Composable
@@ -214,13 +224,15 @@ fun SearchTab() {
             return
         }
         when (kind) {
-            SearchKind.All -> PagedTileGrid("/search", mapOf("query" to debounced))
+            SearchKind.All -> PagedTileGrid("/search", mapOf("query" to debounced), reselectTab = MainTab.SEARCH)
             SearchKind.Keyword, SearchKind.Company -> {
                 val load = rememberLoad(debounced, kind) {
                     App.api.obj(if (kind == SearchKind.Keyword) "/search/keyword" else "/search/company", mapOf("query" to debounced)).objs("results")
                 }
                 Loaded(load) { list ->
-                    LazyColumn(contentPadding = ListBottom) {
+                    val found = rememberLazyListState()
+                    ScrollToTopOnReselect(MainTab.SEARCH, found)
+                    LazyColumn(state = found, contentPadding = ListBottom) {
                         items(list, key = { it.int("id") }) { r ->
                             val name = r.str("name") ?: ""
                             SignalRow(
@@ -246,7 +258,9 @@ fun SearchTab() {
 @Composable
 private fun SearchShortcuts() {
     val nav = LocalNav.current
-    LazyColumn(contentPadding = ListBottom) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(MainTab.SEARCH, list)
+    LazyColumn(state = list, contentPadding = ListBottom) {
         item { SectionHeader(stringResource(R.string.browse)) }
         item {
             NavItem(Icons.Outlined.Theaters, stringResource(R.string.movies), stringResource(R.string.popular_movies_with_filters)) {
@@ -281,7 +295,9 @@ fun Modifier.clickableRow(onClick: () -> Unit) = this.clickable(onClick = onClic
 fun MoreTab() {
     val nav = LocalNav.current
     val s = App.session
-    LazyColumn(contentPadding = ListBottom) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(MainTab.MORE, list)
+    LazyColumn(state = list, contentPadding = ListBottom) {
         item { TabTitle(stringResource(R.string.tab_more)) }
         item {
             SettingsSection(null) {

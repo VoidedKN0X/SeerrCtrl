@@ -190,6 +190,7 @@
     <string name="untitled">Untitled</string>
     <string name="plex_answered_http">Plex answered HTTP %1$s</string>
     <string name="refusing_an_unencrypted_connection">Refusing an unencrypted connection to %1$s</string>
+    <string name="http_public_refused">%1$s is on the internet and uses plain HTTP. SeerrCtrl only connects without encryption to a server on your own network (at home or over a VPN). Use its https:// address.</string>
     <string name="refusing_a_redirect_to_another_server">Your server redirected this request to %1$s. SeerrCtrl won\'t send it to another server.</string>
     <string name="wrong_username_or_password">Wrong username or password</string>
     <string name="the_sign_in_token_was_rejected">The sign-in token was rejected</string>
@@ -1072,4 +1073,5 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_padawan">Patience, young padawan ⏳</string>
+    <string name="play_in_jellyctrl">Play in JellyCtrl</string>
 </resources>

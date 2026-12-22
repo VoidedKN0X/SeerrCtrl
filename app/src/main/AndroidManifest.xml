@@ -114,12 +114,17 @@
     <queries>
         <package android:name="io.heckel.ntfy" />
         <package android:name="com.vknxworks.arrctrl" />
+        <package android:name="com.vknxworks.jellyctrl" />
         <intent>
             <action android:name="org.unifiedpush.android.distributor.REGISTER" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="arrctrl" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="jellyctrl" />
         </intent>
         <intent>
             <action android:name="android.intent.action.INSERT" />

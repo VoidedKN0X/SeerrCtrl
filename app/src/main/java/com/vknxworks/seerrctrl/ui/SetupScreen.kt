@@ -124,6 +124,18 @@ fun SetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     fun connectWith(base: String, pin: String, allowHttp: Boolean) {
         scope.launch {
             busy = true; error = null
+            // Plain HTTP only to a server on your own network (home, VPN), never across the internet. The server
+            // you are already signed in to keeps working as it was.
+            if (allowHttp && base != App.prefs.baseUrl.trimEnd('/')) {
+                // The host alone (host(base) keeps the port).
+                val h = with(okhttp3.HttpUrl.Companion) { base.toHttpUrlOrNull() }?.host ?: host(base).substringBefore(':')
+                val private = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.seerrctrl.data.PrivateHosts.isPrivateHost(h) }
+                if (!private) {
+                    error = App.str(R.string.http_public_refused, h)
+                    busy = false
+                    return@launch
+                }
+            }
             val e = probe(base, pin, allowHttp)
             if (e != null) {
                 error = App.str(R.string.couldn_t_reach_the_server, e.message ?: e.javaClass.simpleName)

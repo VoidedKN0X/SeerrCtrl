@@ -2,6 +2,29 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.0 (2026-12-22)
+
+Checked on a phone against a stand-in Seerr server before this release was published: every tab in dark and light, large text, landscape and four languages, and the update from 1.19.2 while signed in.
+
+### Added
+- **Play in JellyCtrl**: an available movie on a Jellyfin server opens in JellyCtrl when that app is on the phone, instead of in the browser. Series, Plex and Emby keep opening the server's own page.
+- **Tapping the tab you're already on** takes its page back to the top (bottom bar and side rail).
+
+### Fixed
+- **The tab bar is blurred again**: titles in the list could be read straight through it.
+- **Counts on the Requests and Issues tabs no longer cover the icon.** The number sits at the icon's corner, or after the tab's name when the tab is selected; TalkBack reads it with the tab's name.
+- **Turning the phone** (bar ↔ side rail) reset the tab you were on: lists jumped to the top and a search was started again. Tabs now stay as they were.
+- After changing the app's language, request and availability labels and the search kinds could stay in the old language until the app was closed.
+- Side rail labels no longer touch the rail's edge in landscape.
+
+### Changed
+- The selected tab's name shows whenever it fits.
+- **A new server on plain HTTP** is only accepted when its address is on your own network (home, VPN); an internet address is refused with the reason. A server you saved earlier keeps working as it was.
+- The keyboard is asked not to learn from what you type in the app.
+
+### Security
+- SeerrCtrl now has unit tests (permissions, shared links, reading the server's answers, push messages, the notified lists), and a release is only made when they pass, the app's permissions are exactly the documented ones, no library has a known vulnerability and the app doesn't log. Releases are signed with APK Signature Scheme v2 and v3 (same key).
+
 ## v1.19.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in the code (this app has no unit tests).

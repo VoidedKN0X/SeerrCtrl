@@ -79,7 +79,7 @@ private const val REPO_URL = "https://github.com/VoidedKN0X/SeerrCtrl"
 private const val ISSUES_URL = "https://github.com/VoidedKN0X/SeerrCtrl/issues"
 private const val LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
-/** Up to two initials of a name ("Axel Smith" → "AS", "axel" → "AX"). */
+/** Up to two initials of a name ("Alice Smith" → "AS", "alice" → "AL"). */
 fun initialsOf(name: String): String {
     val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     return when {

@@ -112,6 +112,8 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
     var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val list = rememberLazyListState()
+    // Only the tab itself: the same list also shows one person's requests on their page.
+    if (userId == null) ScrollToTopOnReselect(MainTab.REQUESTS, list)
     val scope = rememberCoroutineScope()
     val swipeActs = rememberActions()
     // Picking several pending requests to approve or decline together (managers only).

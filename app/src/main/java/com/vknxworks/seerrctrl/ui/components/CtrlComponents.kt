@@ -253,10 +253,14 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        // What is left for the selected tab's name: the bar's width less its padding, the other tabs and this tab's icon.
+        val labelStyle = androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val labelRoom = constraints.maxWidth - with(androidx.compose.ui.platform.LocalDensity.current) { (12 + (tabs.size - 1) * 50 + 32 + 18 + 8).dp.roundToPx() }
         Row(
             Modifier
                 // Pulse: a floating pill only as wide as its tabs, translucent, with a soft shadow.
@@ -270,6 +274,7 @@ fun CtrlBottomBar(
         ) {
             tabs.forEach { t ->
                 val isSel = t.index == selected
+                val count = if (t.badge > 99) "99+" else "${t.badge}"
                 val src = remember { MutableInteractionSource() }
                 val bg by animateColorAsState(if (isSel) PulseColors.TabFill else Color.Transparent, label = "tabBg")
                 val fg by animateColorAsState(if (isSel) PulseColors.TabInk else CtrlColors.Muted, label = "tabFg")
@@ -280,9 +285,12 @@ fun CtrlBottomBar(
                         .height(48.dp)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .pressScale(src, 0.9f)
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(bg)
-                        .semantics(mergeDescendants = true) { this.selected = isSel; role = Role.Tab; contentDescription = t.label }
+                        // A shaped fill, not a clip: the count pokes out past the tab's round outline.
+                        .background(bg, RoundedCornerShape(percent = 50))
+                        .semantics(mergeDescendants = true) {
+                            this.selected = isSel; role = Role.Tab
+                            contentDescription = if (t.badge > 0) "${t.label}, $count" else t.label
+                        }
                         .clickable(src, indication = null) {
                             if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onSelect(t.index)
@@ -291,20 +299,36 @@ fun CtrlBottomBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BadgedBox(badge = {
-                        if (t.badge > 0) Badge { Text(if (t.badge > 99) "99+" else "${t.badge}") }
-                    }) {
-                        Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 21.dp), tint = fg)
-                    }
                     // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
-                    // TalkBack either way.
-                    var labelFits by remember(t.label) { mutableStateOf(true) }
-                    if (isSel && labelFits) {
+                    // TalkBack either way. Measured each time, never remembered: a name that didn't fit once isn't lost.
+                    val countRoom = if (t.badge > 0) with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.roundToPx() } else 0
+                    val labelFits = measurer.measure(t.label, labelStyle, maxLines = 1, softWrap = false).size.width <= labelRoom - countRoom
+                    val named = isSel && labelFits
+                    // The count sits at the icon's upper right corner, clear of the icon itself; next to a name it
+                    // comes after the name instead.
+                    Box {
+                        Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 21.dp), tint = fg)
+                        if (t.badge > 0 && !named) {
+                            // The tab is 48 dp whatever the text size, so the count stops growing at 1.15x: at
+                            // the largest sizes it covered the icon again.
+                            val density = androidx.compose.ui.platform.LocalDensity.current
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+                            ) {
+                                Badge(Modifier.align(Alignment.TopEnd).offset(x = 11.dp, y = (-9).dp)) { Text(count) }
+                            }
+                        }
+                    }
+                    if (named) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             t.label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, softWrap = false,
-                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                            overflow = TextOverflow.Clip,
                         )
+                        if (t.badge > 0) {
+                            Spacer(Modifier.width(6.dp))
+                            Badge { Text(count) }
+                        }
                     }
                 }
             }

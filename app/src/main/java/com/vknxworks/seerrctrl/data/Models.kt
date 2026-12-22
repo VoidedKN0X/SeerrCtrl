@@ -44,7 +44,8 @@ object Perm {
     /** One editable permission, with the ones nested under it (same tree as the web UI). */
     data class Node(val bit: Long, val name: String, val desc: String, val children: List<Node> = emptyList())
 
-    val tree: List<Node> = listOf(
+    /** Built when asked for, so the names follow the app's language (and nothing here needs a running app). */
+    val tree: List<Node> get() = listOf(
         Node(ADMIN, App.str(R.string.admin), App.str(R.string.full_administrator_access_bypasses)),
         Node(MANAGE_SETTINGS, App.str(R.string.manage_settings), App.str(R.string.modify_seerr_s_settings_users_need)),
         Node(MANAGE_USERS, App.str(R.string.manage_users), App.str(R.string.manage_users_users_with_this_can_t)),
@@ -85,14 +86,17 @@ object Perm {
 }
 
 /** Media availability (MediaStatus). */
-enum class MediaStatus(val code: Int, val label: String) {
-    Unknown(1, App.str(R.string.not_requested)),
-    Pending(2, App.str(R.string.pending)),
-    Processing(3, App.str(R.string.requested)),
-    Partial(4, App.str(R.string.partially_available)),
-    Available(5, App.str(R.string.available)),
-    Blocklisted(6, App.str(R.string.blocklisted)),
-    Deleted(7, App.str(R.string.deleted));
+enum class MediaStatus(val code: Int, private val labelRes: Int) {
+    Unknown(1, R.string.not_requested),
+    Pending(2, R.string.pending),
+    Processing(3, R.string.requested),
+    Partial(4, R.string.partially_available),
+    Available(5, R.string.available),
+    Blocklisted(6, R.string.blocklisted),
+    Deleted(7, R.string.deleted);
+
+    /** In the app's language now, not the one it started in. */
+    val label: String get() = App.str(labelRes)
 
     companion object {
         fun of(code: Int?): MediaStatus = entries.firstOrNull { it.code == code } ?: Unknown
@@ -100,12 +104,15 @@ enum class MediaStatus(val code: Int, val label: String) {
 }
 
 /** Request state (MediaRequestStatus). */
-enum class RequestStatus(val code: Int, val label: String) {
-    Pending(1, App.str(R.string.pending_approval)),
-    Approved(2, App.str(R.string.approved)),
-    Declined(3, App.str(R.string.declined)),
-    Failed(4, App.str(R.string.failed)),
-    Completed(5, App.str(R.string.completed));
+enum class RequestStatus(val code: Int, private val labelRes: Int) {
+    Pending(1, R.string.pending_approval),
+    Approved(2, R.string.approved),
+    Declined(3, R.string.declined),
+    Failed(4, R.string.failed),
+    Completed(5, R.string.completed);
+
+    /** In the app's language now, not the one it started in. */
+    val label: String get() = App.str(labelRes)
 
     companion object {
         fun of(code: Int?): RequestStatus = entries.firstOrNull { it.code == code } ?: Pending

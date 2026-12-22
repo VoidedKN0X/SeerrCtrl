@@ -403,9 +403,13 @@ private fun ActionRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (playUrl != null && (status == MediaStatus.Available || status == MediaStatus.Partial)) {
-            Button({ onPlay(playUrl) }, Modifier.height(52.dp)) {
+            // A movie on Jellyfin opens in JellyCtrl when that app is on the phone; otherwise (and for series) in the browser.
+            val playContext = LocalContext.current
+            val jelly = remember(d) { if (!tv && s.mediaServer == com.vknxworks.seerrctrl.data.MediaServer.Jellyfin) com.vknxworks.seerrctrl.data.JellyLink.movie(d) else null }
+            val inJelly = remember(jelly) { jelly != null && JellyCtrl.canOpen(playContext, jelly) }
+            Button({ if (inJelly && jelly != null) JellyCtrl.open(playContext, jelly) else onPlay(playUrl) }, Modifier.height(52.dp)) {
                 Icon(Icons.Outlined.PlayArrow, null); Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.play_on, s.mediaServer.label))
+                Text(if (inJelly) stringResource(R.string.play_in_jellyctrl) else stringResource(R.string.play_on, s.mediaServer.label))
             }
         }
         if (play4k != null && (status4k == MediaStatus.Available || status4k == MediaStatus.Partial)) {
@@ -458,6 +462,22 @@ private fun ActionRow(
         if (arrLink != null && arrInstalled) {
             CtrlSquareButton(Icons.Outlined.OpenInNew, stringResource(R.string.open_in_arrctrl), { ArrCtrl.open(context, arrLink) })
         }
+    }
+}
+
+/** Hand-off to JellyCtrl, the Ctrl app for Jellyfin. */
+private object JellyCtrl {
+    private fun view(link: String) = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))
+        .setPackage(com.vknxworks.seerrctrl.data.JellyLink.PACKAGE).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    /** JellyCtrl is installed and new enough to take the link. */
+    fun canOpen(context: android.content.Context, link: String): Boolean =
+        runCatching { view(link).resolveActivity(context.packageManager) != null }.getOrDefault(false)
+
+    fun open(context: android.content.Context, link: String) {
+        // Opening JellyCtrl isn't leaving the app: coming straight back doesn't ask for the PIN again.
+        expectReturn()
+        runCatching { context.startActivity(view(link)) }
     }
 }
 

@@ -280,7 +280,9 @@ fun DiscoverTab() {
         // server can't be reached (a line at the top says so instead).
         val showSaved = saved && rows.isNotEmpty() && load.value == null
         if (showSaved || load.value != null) {
-            LazyColumn(contentPadding = ListBottom, modifier = Modifier.fillMaxSize()) {
+            val top = androidx.compose.foundation.lazy.rememberLazyListState()
+            ScrollToTopOnReselect(MainTab.DISCOVER, top)
+            LazyColumn(state = top, contentPadding = ListBottom, modifier = Modifier.fillMaxSize()) {
                 item { TabTitle(stringResource(R.string.discover)) }
                 if (showSaved && !load.loading && load.error != null) {
                     item(key = "saved-note") {
@@ -426,7 +428,7 @@ fun BrowseScreen(key: String) {
 }
 
 @Composable
-fun PagedTileGrid(path: String, params: Map<String, Any?>, modifier: Modifier = Modifier, header: (@Composable () -> Unit)? = null) {
+fun PagedTileGrid(path: String, params: Map<String, Any?>, modifier: Modifier = Modifier, header: (@Composable () -> Unit)? = null, reselectTab: Int? = null) {
     val nav = LocalNav.current
     val tiles = remember(path, params) { mutableStateListOf<Tile>() }
     var page by remember(path, params) { mutableIntStateOf(0) }
@@ -435,6 +437,7 @@ fun PagedTileGrid(path: String, params: Map<String, Any?>, modifier: Modifier = 
     var error by remember(path, params) { mutableStateOf<String?>(null) }
     var retry by remember(path, params) { mutableIntStateOf(0) }
     val state = rememberLazyGridState()
+    if (reselectTab != null) ScrollToTopOnReselect(reselectTab, state)
 
     suspend fun next() {
         if (loading || page >= total) return

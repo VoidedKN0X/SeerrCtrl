@@ -100,7 +100,7 @@ What SeerrCtrl talks to and what it keeps private is explained under [Privacy](#
 
 ## Getting started
 
-1. Enter your server address, e.g. `http://192.168.1.10:5055` or `https://requests.example.com`.
+1. Enter your server address, e.g. `http://192.168.0.10:5055` or `https://requests.example.com`.
 2. If your server uses a self-signed certificate, turn on **Allow self-signed certificate** and confirm its fingerprint.
 3. Sign in with any method your server offers. What you can do follows your Seerr permissions.
 

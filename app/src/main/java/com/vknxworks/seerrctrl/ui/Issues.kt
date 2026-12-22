@@ -109,6 +109,7 @@ fun IssuesTab() {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val list = rememberLazyListState()
+    ScrollToTopOnReselect(MainTab.ISSUES, list)
     val scope = rememberCoroutineScope()
 
     suspend fun more() {
