@@ -4,10 +4,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.2 (2026-12-23)
 
-Checked on a test phone (Galaxy S9, Android 16) with test builds of this version and a stand-in server: the update over 1.20.1 keeps the sign-in; the three tick rows with a real tap, before and after; the changed pages in light and dark, with large text and in English, German, French and Dutch. Quick Connect left waiting for 20 seconds in the background: 10 questions to the server in 1.20.1, none now, and after approving while away it signs in by itself on return. 80 ms of processor time in 15 seconds at rest, 10 ms in 40 seconds in the background. Plex sign-in and the library scan page got the same change but were not tried: they need a real Plex account or a running scan.
+Checked on a test phone (Galaxy S9, Android 16) with test builds of this version and a stand-in server: the update over 1.20.1 keeps the sign-in; the three tick rows with a real tap, before and after; the changed pages in light and dark, with large text and in English, German, French and Dutch. With Quick Connect waiting, the app no longer asks the server while it's off the screen, and after approving while away it signs in by itself on return. Plex sign-in and the library scan page got the same change but were not tried: they need a real Plex account or a running scan.
 
 ### Fixed
-- **Signing in with Quick Connect or Plex** no longer asks every two seconds in the background. It asks again as soon as you come back, so it still goes on by itself after you approve in another app. The library scan page waits in the same way.
+- **Signing in with Quick Connect or Plex** no longer asks the server while the app is off the screen. It asks again as soon as you come back, so it still goes on by itself after you approve in another app. The library scan page waits in the same way.
 - **Ticking works on the whole row**, not just the small box: "self-signed certificate" on the set-up page and "all seasons" when requesting a show. While you select several requests, a tap on a request selects it.
 
 ## v1.20.1 (2026-12-23)
