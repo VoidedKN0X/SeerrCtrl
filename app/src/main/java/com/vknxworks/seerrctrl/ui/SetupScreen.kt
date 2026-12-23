@@ -1,5 +1,9 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -225,8 +229,12 @@ fun SetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                             keyboardActions = KeyboardActions(onGo = { connect() }),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(insecure, { insecure = it })
+                        // The whole row ticks it; TalkBack reads the text with the box.
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(insecure, role = Role.Checkbox) { insecure = it }.heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(insecure, null, Modifier.padding(12.dp))
                             Text(stringResource(R.string.allow_self_signed_certificate_you_ll), style = MaterialTheme.typography.bodyMedium)
                         }
                         ErrorText(error)
@@ -354,6 +362,7 @@ private fun JellyfinSignIn(type: MediaServer, pub: JSONObject, onSignedIn: (Any?
     var quickCode by remember { mutableStateOf<String?>(null) }
     var quickJob by remember { mutableStateOf<Job?>(null) }
     DisposableEffect(Unit) { onDispose { quickJob?.cancel() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     fun go() = scope.launch {
         busy = true; error = null
@@ -375,6 +384,7 @@ private fun JellyfinSignIn(type: MediaServer, pub: JSONObject, onSignedIn: (Any?
                 val deadline = System.currentTimeMillis() + 5 * 60_000
                 while (System.currentTimeMillis() < deadline) {
                     delay(2000)
+                    lifecycle.awaitOnScreen()
                     val chk = App.api.obj("/auth/jellyfin/quickconnect/check", mapOf("secret" to secret))
                     if (chk.bool("authenticated")) {
                         onSignedIn(App.api.post("/auth/jellyfin/quickconnect/authenticate", jsonOf("secret" to secret)))
@@ -433,6 +443,7 @@ private fun PlexSignIn(onSignedIn: (Any?) -> Unit, openUrl: (String) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     DisposableEffect(Unit) { onDispose { job?.cancel() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     val headers = mapOf(
         "X-Plex-Product" to "SeerrCtrl",
@@ -459,6 +470,7 @@ private fun PlexSignIn(onSignedIn: (Any?) -> Unit, openUrl: (String) -> Unit) {
                 val deadline = System.currentTimeMillis() + 10 * 60_000
                 while (System.currentTimeMillis() < deadline) {
                     delay(1500)
+                    lifecycle.awaitOnScreen()
                     val p = App.api.external("GET", "https://plex.tv/api/v2/pins/$id", headers)
                     val token = p.str("authToken")
                     if (token != null) {

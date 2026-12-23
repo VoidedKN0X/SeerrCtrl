@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.admin
 
+import com.vknxworks.seerrctrl.ui.awaitOnScreen
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -337,12 +338,14 @@ private fun MediaServerSettings() {
     var scan by remember { mutableStateOf<JSONObject?>(null) }
     var poll by remember { mutableIntStateOf(0) }
 
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(poll) {
         try { libs = App.api.arr("/settings/$key/library").objects() } catch (_: Exception) {}
         while (true) {
             try { scan = App.api.obj("/settings/$key/sync") } catch (_: Exception) {}
             if (scan?.bool("running") != true) break
             delay(2000)
+            lifecycle.awaitOnScreen()
         }
     }
 

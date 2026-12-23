@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -211,10 +213,15 @@ fun RequestDialog(
 
                 if (tv) {
                     val free = allSeasons.filter { it !in taken || it in selected }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(free.isNotEmpty() && selected.containsAll(free), { on ->
-                            selected.clear(); if (on) selected.addAll(free)
-                        })
+                    // The whole row ticks it, like the seasons below; TalkBack reads the text with the box.
+                    val all = free.isNotEmpty() && selected.containsAll(free)
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .toggleable(all, enabled = free.isNotEmpty(), role = Role.Checkbox) { on -> selected.clear(); if (on) selected.addAll(free) }
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(all, null, Modifier.padding(12.dp), enabled = free.isNotEmpty())
                         Text(stringResource(R.string.all_seasons), fontWeight = FontWeight.SemiBold)
                     }
                     HorizontalDivider()

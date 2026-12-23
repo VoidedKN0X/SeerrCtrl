@@ -207,7 +207,12 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                             if (pending) {
                                 Checkbox(id in picked, { if (it) { if (id !in picked) picked.add(id) } else picked.remove(id) }, enabled = !bulkActs.busy)
                             }
-                            Box(Modifier.weight(1f)) { RequestCard(r, onChanged = ::changed) }
+                            Box(Modifier.weight(1f)) {
+                                RequestCard(
+                                    r, onChanged = ::changed,
+                                    onTap = if (pending && !bulkActs.busy) ({ if (id in picked) picked.remove(id) else picked.add(id) }) else null,
+                                )
+                            }
                         }
                     } else {
                         SwipeToDecide(
@@ -294,7 +299,7 @@ fun rememberMediaFor(r: JSONObject): JSONObject? {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RequestCard(r: JSONObject, onChanged: () -> Unit) {
+fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = null) {
     val nav = LocalNav.current
     val s = App.session
     val act = rememberActions()
@@ -313,7 +318,7 @@ fun RequestCard(r: JSONObject, onChanged: () -> Unit) {
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth().clickable { nav.openMedia(type, tmdbId) },
+        modifier = Modifier.fillMaxWidth().clickable { if (onTap != null) onTap() else nav.openMedia(type, tmdbId) },
     ) {
         Row(Modifier.padding(12.dp)) {
             Box(Modifier.width(76.dp).aspectRatio(2f / 3f).clip(CtrlShapes.Poster).background(CtrlColors.Raised)) {
