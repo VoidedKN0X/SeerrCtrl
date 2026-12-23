@@ -180,6 +180,8 @@ class MainActivity : FragmentActivity() {
         // Release builds keep the normal autofill behaviour.
         if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         App.init(this)
+        // "Forgot PIN?" was cut off (the app was closed): finish it before anything is shown.
+        if (App.prefs.resetStarted) finishPinReset(this)
         // Not again after a rotation; an intent that reopened the app after Android ended its process is taken.
         if (handledIntents.shouldTake(savedInstanceState, intent)) {
             handledIntents.taken(intent)
@@ -241,13 +243,27 @@ fun SecureWindow() {
  * Signed out or the session ended: background checks, posted notifications, cached title details and cached
  * images (posters, avatars) of this account are removed from the phone.
  */
-private fun forgetAccountData(ctx: android.content.Context) {
+private fun forgetAccountData(ctx: android.content.Context, wait: Boolean = false) {
     Notifier.signOut(ctx)
     com.vknxworks.seerrctrl.ui.MediaCache.clear()
     com.vknxworks.seerrctrl.data.DiscoverCache.clear(ctx)
     val images = coil3.SingletonImageLoader.get(ctx)
     images.memoryCache?.clear()
-    Thread { runCatching { images.diskCache?.clear() } }.start()
+    Thread { runCatching { images.diskCache?.clear() } }.apply { start(); if (wait) join(3_000) }
+}
+
+/**
+ * "Forgot PIN?" from here on needs nothing any more: the sign-in and what came with it go first, the app lock last.
+ * Cut off halfway, the lock is still on and the next start does this again.
+ */
+private fun finishPinReset(ctx: android.content.Context) {
+    App.prefs.clearSession()
+    App.session.clear()
+    App.api.reload()
+    Notifier.dropPush(ctx)
+    forgetAccountData(ctx, wait = true)
+    App.lock.disable()
+    App.prefs.resetStarted = false
 }
 
 /** Where a notification asked to go; picked up by whichever layout is showing. */
@@ -268,8 +284,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     var signedIn by remember { mutableStateOf(App.prefs.isConfigured) }
 
     fun logout() {
-        // Leave the account's screens straight away: after "Forgot PIN? Log out" nothing may show while the
-        // server is being told (up to 4 s).
+        // Leave the account's screens straight away: nothing may show while the server is being told (up to 4 s).
         signedIn = false
         scope.launch {
             // Best effort: end the session on the server too, then forget it here.
@@ -281,6 +296,19 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             forgetAccountData(activity)
             MainTab.selected = MainTab.DISCOVER
             signedIn = false
+        }
+    }
+
+    /** "Forgot PIN?": the sign-in can't be decrypted without it, so log out and turn the lock off, in that order. */
+    fun forgetPin() {
+        App.prefs.resetStarted = true
+        scope.launch {
+            // The lock screen stays until everything is gone. A sign-in the lock doesn't seal is ended on the server too.
+            if (App.prefs.sessionCookie.isNotBlank()) try { withTimeout(4000) { App.api.post("/auth/logout") } } catch (_: Exception) {}
+            finishPinReset(activity)
+            MainTab.selected = MainTab.DISCOVER
+            signedIn = false
+            lockVm.reset()
         }
     }
 
@@ -359,7 +387,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     // Before the first unlock nothing of the account is shown. After that, the screens stay open underneath
     // the lock (hidden and unreachable), so a half-written request or issue is still there after unlocking.
     if (showLock && !lockVm.everUnlocked) {
-        LockScreen(vm = lockVm, onForgot = { forgetPin(lockVm, ::logout) })
+        LockScreen(vm = lockVm, onForgot = { forgetPin() })
         return
     }
 
@@ -404,16 +432,9 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                 securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn,
             ),
         ) {
-            LockScreen(vm = lockVm, onForgot = { forgetPin(lockVm, ::logout) })
+            LockScreen(vm = lockVm, onForgot = { forgetPin() })
         }
     }
-}
-
-/** "Forgot PIN?": the sign-in can't be decrypted without it, so turn the lock off and log out. */
-private fun forgetPin(lockVm: AppLockViewModel, logout: () -> Unit) {
-    App.lock.disable()
-    lockVm.reset()
-    logout()
 }
 
 /**

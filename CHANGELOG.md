@@ -2,6 +2,11 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.1 (2026-12-23)
+
+### Security
+- "Forgot PIN?" now deletes your sign-in first and turns the app lock off last. Before, the lock went off first, and closing the app in the seconds after that could leave you signed in without a lock. If the app is closed halfway, it finishes at the next start, before showing anything.
+
 ## v1.20.0 (2026-12-22)
 
 Checked on a phone against a stand-in Seerr server before this release was published: every tab in dark and light, large text, landscape and four languages, and the update from 1.19.2 while signed in.

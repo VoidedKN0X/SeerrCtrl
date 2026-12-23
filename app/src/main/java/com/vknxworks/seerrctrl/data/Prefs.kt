@@ -74,10 +74,16 @@ class Prefs(context: Context) {
     /** True once a sign-in has worked; cleared on log out. */
     val isConfigured: Boolean get() = baseUrl.isNotBlank() && (cookieSealed || sessionCookie.isNotBlank())
 
+    /** On disk when this returns: the app lock only comes off after it. */
     fun clearSession() {
         decrypted = null
-        sp.edit().remove("session").apply()
+        sp.edit().remove("session").commit()
     }
+
+    /** "Forgot PIN?" has started and isn't finished; on disk at once, so the next start can finish it. */
+    var resetStarted: Boolean
+        get() = sp.getBoolean("reset_started", false)
+        set(v) { sp.edit().apply { if (v) putBoolean("reset_started", true) else remove("reset_started") }.commit() }
 
     fun clear() {
         decrypted = null
