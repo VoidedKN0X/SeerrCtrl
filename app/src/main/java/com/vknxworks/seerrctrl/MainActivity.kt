@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -313,6 +314,15 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         }
     }
 
+    /** Reads the saved sign-in once more, after it couldn't be read. */
+    suspend fun readAgain() {
+        saved = withContext(Dispatchers.IO) { App.prefs.sealIfNeeded(); App.prefs.session(wait = true) }
+        if (saved is Secret.Unreadable) return
+        App.api.reload()
+        // On its own: what called this may end as soon as [saved] changes.
+        scope.launch { try { App.session.refresh() } catch (_: Exception) {} }
+    }
+
     /** "Forgot PIN?": the sign-in can't be decrypted without it, so log out and turn the lock off, in that order. */
     fun forgetPin() {
         App.prefs.resetStarted = true
@@ -377,6 +387,15 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         if (signedIn) Notifier.schedule(activity) else Notifier.cancel(activity)
     }
 
+    // The secure storage may only have been busy: asked again a few times, and the sign-in comes back by itself.
+    LaunchedEffect(saved, lockVm.locked, signInAgain) {
+        if (!signedIn || lockVm.locked || signInAgain || saved !is Secret.Unreadable) return@LaunchedEffect
+        for (wait in longArrayOf(2_000, 10_000, 60_000)) {
+            delay(wait)
+            readAgain()
+        }
+    }
+
     // A shared IMDb link: ask Seerr which title it is (GET /search?query=imdb:tt…), then open that page.
     LaunchedEffect(DeepLink.imdb, signedIn, lockVm.locked) {
         val id = DeepLink.imdb ?: return@LaunchedEffect
@@ -418,13 +437,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             } else if (saved is Secret.Unreadable) {
                 SignInUnreadable(
                     busy = (saved as Secret.Unreadable).busy,
-                    onAgain = {
-                        saved = withContext(Dispatchers.IO) { App.prefs.sealIfNeeded(); App.prefs.session(wait = true) }
-                        if (saved !is Secret.Unreadable) {
-                            App.api.reload()
-                            try { App.session.refresh() } catch (_: Exception) {}
-                        }
-                    },
+                    onAgain = { readAgain() },
                     onSignIn = { signInAgain = true },
                 )
             } else {
