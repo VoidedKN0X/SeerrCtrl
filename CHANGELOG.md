@@ -2,6 +2,19 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.3 (2026-12-24)
+
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Seerr server. A build like the released one, updated from 1.20.2 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused. Test builds with made-up failures of the secure keys and a made-up fingerprint: with the secure storage failing at the start, 1.20.2 showed the set-up page instead of the lock screen, and this version shows the lock screen; with the key of the sign-in deleted, the sign-in on the phone stayed as it was saved, and a new one worked and was kept; with the PIN's key failing, the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, nothing was deleted, and the reset kept the server's address and settings; with notifications off it asked for a new sign-in, with notifications on the sign-in stayed. Not tried with SeerrCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Seerr server, and the new pages in Dutch, German and French.
+
+### Fixed
+- **The lock screen now shows whenever the app lock is on.** When the phone's secure storage couldn't open the saved sign-in at the start, SeerrCtrl took that for "not signed in" and showed the set-up page without asking for the PIN.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. SeerrCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your server's address and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved sign-in that can't be opened is never thrown away.** It stays exactly as it was saved, and a page says what happened, with "Try again" and "Sign in again". When the secure storage answers again, SeerrCtrl goes on without a new sign-in.
+
+### Security
+- New keys for the PIN and the sign-in are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.20.2 (2026-12-23)
 
 Checked on a test phone (Galaxy S9, Android 16) with test builds of this version and a stand-in server: the update over 1.20.1 keeps the sign-in; the three tick rows with a real tap, before and after; the changed pages in light and dark, with large text and in English, German, French and Dutch. With Quick Connect waiting, the app no longer asks the server while it's off the screen, and after approving while away it signs in by itself on return. Plex sign-in and the library scan page got the same change but were not tried: they need a real Plex account or a running scan.
