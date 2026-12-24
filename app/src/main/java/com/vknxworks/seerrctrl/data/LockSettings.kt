@@ -78,7 +78,12 @@ class LockSettings(context: Context) {
 
     fun lockoutRemaining(): Long = if (legacyPin) legacyLockoutRemaining() else vault.lockoutRemaining()
 
-    enum class Unlock { Ok, Wrong, LockedOut, NeedsNewPin }
+    enum class Unlock {
+        Ok, Wrong, LockedOut, NeedsNewPin,
+
+        /** The phone couldn't check the PIN, so it may well be right. */
+        NotTried,
+    }
 
     /** Checks [pin] (slow on purpose: call off the main thread). A correct older PIN is moved to the vault. */
     fun unlockWithPin(pin: String): Unlock {
@@ -87,6 +92,7 @@ class LockSettings(context: Context) {
                 LockVault.PinResult.Ok -> Unlock.Ok
                 LockVault.PinResult.Wrong -> Unlock.Wrong
                 LockVault.PinResult.LockedOut -> Unlock.LockedOut
+                LockVault.PinResult.NotTried -> Unlock.NotTried
             }
         }
         if (legacyLockoutRemaining() > 0) return Unlock.LockedOut

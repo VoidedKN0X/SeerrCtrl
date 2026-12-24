@@ -1017,4 +1017,26 @@
     <!-- Easter eggs -->
     <string name="egg_padawan">Geduld, jonge padawan ⏳</string>
     <string name="play_in_jellyctrl">Afspelen in JellyCtrl</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een telefoonupdate. Aan je Seerr-server verandert niets.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je server en instellingen houden.</string>
+    <string name="lock_key_lost_forgot">Een latere telefoonupdate kan de sleutel terugbrengen. Zonder die sleutel kom je alleen binnen met \"Pincode vergeten?\", dat uitlogt en wist wat SeerrCtrl op deze telefoon bewaart.</string>
+    <string name="lock_reset_keep">Vergrendeling opnieuw instellen, instellingen houden</string>
+    <string name="lock_reset_keep_body">Het adres van je server en alle instellingen blijven op deze telefoon. De bewaarde aanmelding kan niet meer worden geopend, behalve als meldingen aan staan, dus je meldt je opnieuw aan. Je kiest eerst een nieuwe pincode; tot dat gedaan is verandert er niets. De schermvergrendeling van je telefoon wordt nu gevraagd, zodat alleen jij dit kunt doen.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="sign_in_lost_title">Meld je opnieuw aan</string>
+    <string name="sign_in_lost">Deze telefoon kan de bewaarde aanmelding niet meer openen. Dat kan gebeuren na een telefoonupdate. Het adres van je server en alle instellingen zijn er nog, en er is niets verwijderd.</string>
+    <string name="sign_in_busy_title">Je aanmelding kan nu niet worden gelezen</string>
+    <string name="sign_in_busy">De beveiligde opslag van de telefoon gaf geen antwoord. Je aanmelding is nog bewaard. Probeer het zo opnieuw, of start de telefoon opnieuw op.</string>
+    <string name="sign_in_again">Opnieuw aanmelden</string>
+    <string name="sign_in_not_saved">Aangemeld, maar de beveiligde opslag van de telefoon kon dat niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw op.</string>
+    <string name="notifications_not_changed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
 </resources>

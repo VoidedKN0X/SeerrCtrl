@@ -1074,4 +1074,26 @@
     <!-- Easter eggs -->
     <string name="egg_padawan">Patience, young padawan ⏳</string>
     <string name="play_in_jellyctrl">Play in JellyCtrl</string>
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing on your Seerr server is affected.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_key_lost_reset">You can reset the lock and keep your server and settings.</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\", which logs out and erases what SeerrCtrl keeps on this phone.</string>
+    <string name="lock_reset_keep">Reset the lock, keep settings</string>
+    <string name="lock_reset_keep_body">Your server\'s address and all settings stay on this phone. The saved sign-in can\'t be opened any more, unless notifications are on, so you sign in again. You choose a new PIN first; until that\'s done nothing changes. Your phone\'s screen lock is asked for now, so only you can reset it.</string>
+    <string name="lock_reset_keep_confirm">Reset the lock</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="sign_in_lost_title">Please sign in again</string>
+    <string name="sign_in_lost">This phone can\'t open the saved sign-in any more. That can happen after a phone update. Your server\'s address and all settings are still here, and nothing was deleted.</string>
+    <string name="sign_in_busy_title">Your sign-in can\'t be read right now</string>
+    <string name="sign_in_busy">The phone\'s secure storage didn\'t answer. Your sign-in is still saved. Try again in a moment, or restart the phone.</string>
+    <string name="sign_in_again">Sign in again</string>
+    <string name="sign_in_not_saved">Signed in, but the phone\'s secure storage couldn\'t save it. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="notifications_not_changed">Couldn\'t change this now. Try again.</string>
 </resources>

@@ -41,8 +41,10 @@ class SeerrApi(private val prefs: Prefs) {
         get() {
             if (!cookieLoaded) synchronized(cookieLock) {
                 if (!cookieLoaded) {
-                    cookieValue = prefs.sessionCookie
-                    cookieLoaded = true
+                    val saved = prefs.session(wait = true)
+                    cookieValue = (saved as? Secret.Text)?.value.orEmpty()
+                    // What couldn't be read is asked for again the next time.
+                    cookieLoaded = saved !is Secret.Unreadable
                 }
             }
             return cookieValue
@@ -95,10 +97,10 @@ class SeerrApi(private val prefs: Prefs) {
     val isHttp: Boolean get() = baseUrl.startsWith("http://")
     val pinnedFingerprint: String get() = pin
 
-    /** Loads the saved server and session (after sign-in, log out, or app start). */
+    /** Takes the saved server and session (after sign-in, log out, unlocking, or app start). */
     fun reload() {
         baseUrl = prefs.baseUrl.trimEnd('/')
-        cookie = prefs.sessionCookie
+        synchronized(cookieLock) { cookieValue = ""; cookieLoaded = false }
         pin = prefs.pinnedCert
         httpOk = prefs.httpAcknowledged
         persistCookie = true
@@ -107,11 +109,16 @@ class SeerrApi(private val prefs: Prefs) {
         certChanged = false
     }
 
-    /** The app locked: forget the session cookie if the lock sealed it, until [reload] after unlocking. */
+    /** The app locked: forget the session cookie if the lock seals it, until [reload] after unlocking. */
     fun lockDown() {
-        if (!prefs.cookieSealed) return
+        if (!persistCookie || !prefs.sealWanted()) return
         cookie = ""
         clientCache = null
+    }
+
+    /** The app unlocked: the saved session can be read again. Not in the middle of a sign-in, which goes on where it was. */
+    fun unlocked() {
+        if (persistCookie) reload()
     }
 
     /** Points the client at a server that isn't saved yet (setup screen). */
@@ -124,13 +131,14 @@ class SeerrApi(private val prefs: Prefs) {
         clientCache = null
     }
 
-    /** Saves the candidate server and the session it just got. */
+    /** Saves the candidate server and the session it just got. Throws when the phone can't save it; nothing changed then. */
     fun commitCandidate() {
+        // First, because this can fail.
+        prefs.saveSession(cookie)
         prefs.baseUrl = baseUrl
         prefs.pinnedCert = pin
         prefs.allowInsecureTls = pin.isNotEmpty()
         prefs.httpAcknowledged = httpOk
-        prefs.sessionCookie = cookie
         persistCookie = true
         sessionExpired = false
     }
@@ -268,9 +276,11 @@ class SeerrApi(private val prefs: Prefs) {
             if (same) {
                 resp.headers("Set-Cookie").firstOrNull { it.startsWith("$COOKIE=") }?.let { sc ->
                     val v = sc.substringAfter("=").substringBefore(";")
-                    if (v.isNotEmpty() && v != cookie) {
+                    // Asked without our session (locked, or it can't be read now), the answer belongs to nobody: it must
+                    // not take the place of the saved one.
+                    if (v.isNotEmpty() && v != cookie && !(persistCookie && cookie.isEmpty())) {
                         cookie = v
-                        if (persistCookie) prefs.sessionCookie = v
+                        if (persistCookie) prefs.saveNewerCookie(v)
                     }
                 }
             }

@@ -103,7 +103,11 @@ fun SetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     var httpPrompt by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
 
     suspend fun finish(user: Any?) {
-        App.api.commitCandidate()
+        if (runCatching { App.api.commitCandidate() }.isFailure) {
+            server = null
+            error = App.str(R.string.sign_in_not_saved)
+            return
+        }
         (user as? JSONObject)?.let { App.session.updateMe(it) }
         try { App.session.refresh() } catch (_: Exception) {}
         onDone()

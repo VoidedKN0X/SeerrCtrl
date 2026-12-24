@@ -43,6 +43,7 @@ object App {
         prefs.vault = lock.vault
         prefs.sealWanted = { lock.vault.enabled && !settings.notifyEnabled }
         api = SeerrApi(prefs)
+        Thread({ prefs.renewKey() }, "session-key").start()
         session = Session(api)
         com.vknxworks.seerrctrl.notify.UnifiedPush.load(appContext)
     }
@@ -55,23 +56,35 @@ object App {
 
     /** The app unlocked (vault open): read the session again. */
     fun onUnlocked() {
-        val sealed = prefs.cookieSealed
-        prefs.resealCookie()
-        if (sealed) api.reload()
+        prefs.sealIfNeeded()
+        api.unlocked()
     }
 
     /** Turns the app lock on with [pin] (or replaces an older PIN) and seals the sign-in. */
     fun enableLock(pin: String) {
         lock.setUp(pin)
-        prefs.resealCookie()
+        // The PIN counts from here on; what fails now is done at the next unlock.
+        prefs.sealIfNeeded()
         // Notifications posted before the lock still show details and Approve/Decline buttons: post them again without.
         runCatching { com.vknxworks.seerrctrl.notify.Notifier.hideDetails(appContext) }
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): the sign-in goes back to Keystore-only encryption. */
+    /**
+     * Turns the app lock off (after the PIN was confirmed): the sign-in goes back to Keystore-only encryption first, then
+     * the lock's key is forgotten. Throws, with the lock still on, when the sign-in can't be saved now.
+     */
     fun disableLock() {
-        val cookie = prefs.sessionCookie
+        prefs.sealSession(seal = false)
         lock.disable()
-        if (cookie.isNotEmpty()) prefs.sessionCookie = cookie
+    }
+
+    /**
+     * Notifications on or off. The background checks can only use a session the lock doesn't seal, so that changes first.
+     * False when it couldn't just now; nothing changed then.
+     */
+    fun setNotifications(on: Boolean): Boolean {
+        if (runCatching { prefs.sealSession(seal = lock.vault.enabled && !on) }.isFailure) return false
+        settings.notifyEnabled = on
+        return true
     }
 }

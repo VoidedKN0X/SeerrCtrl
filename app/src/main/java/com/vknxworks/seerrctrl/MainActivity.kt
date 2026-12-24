@@ -1,4 +1,15 @@
 package com.vknxworks.seerrctrl
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
+import com.vknxworks.seerrctrl.ui.components.Button
+import com.vknxworks.seerrctrl.data.Secret
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.displayCutout
@@ -282,6 +293,9 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var signedIn by remember { mutableStateOf(App.prefs.isConfigured) }
+    // What the saved session says. When the phone can't read it, that is said instead of asking the server without it.
+    var saved by remember { mutableStateOf(App.prefs.session()) }
+    var signInAgain by remember { mutableStateOf(false) }
 
     fun logout() {
         // Leave the account's screens straight away: nothing may show while the server is being told (up to 4 s).
@@ -304,7 +318,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         App.prefs.resetStarted = true
         scope.launch {
             // The lock screen stays until everything is gone. A sign-in the lock doesn't seal is ended on the server too.
-            if (App.prefs.sessionCookie.isNotBlank()) try { withTimeout(4000) { App.api.post("/auth/logout") } } catch (_: Exception) {}
+            if (withContext(Dispatchers.IO) { App.prefs.sessionCookie }.isNotBlank()) try { withTimeout(4000) { App.api.post("/auth/logout") } } catch (_: Exception) {}
             finishPinReset(activity)
             MainTab.selected = MainTab.DISCOVER
             signedIn = false
@@ -356,7 +370,8 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     // Load who we are on start (once unlocked: the sign-in may be sealed by the app lock), and keep
     // background checks scheduled.
     LaunchedEffect(signedIn, lockVm.locked) {
-        if (signedIn && !lockVm.locked && App.session.me == null) {
+        if (signedIn && !lockVm.locked) saved = withContext(Dispatchers.IO) { App.prefs.session(wait = true) }
+        if (signedIn && !lockVm.locked && saved !is Secret.Unreadable && App.session.me == null) {
             try { App.session.refresh() } catch (_: Exception) {}
         }
         if (signedIn) Notifier.schedule(activity) else Notifier.cancel(activity)
@@ -383,7 +398,8 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         snack.showSnackbar(note)
     }
 
-    val showLock = lockVm.locked && App.prefs.isConfigured
+    // Whatever can or can't be read of the sign-in: the lock itself decides.
+    val showLock = lockVm.locked
     // Before the first unlock nothing of the account is shown. After that, the screens stay open underneath
     // the lock (hidden and unreachable), so a half-written request or issue is still there after unlocking.
     if (showLock && !lockVm.everUnlocked) {
@@ -394,7 +410,23 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     CompositionLocalProvider(LocalSnackbar provides snack) {
         Box(Modifier.fillMaxSize().then(if (showLock) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (!signedIn) {
-                SetupScreen(onDone = { signedIn = true }, onCancel = null)
+                SetupScreen(onDone = { saved = App.prefs.session(); signedIn = true }, onCancel = null)
+            } else if (signInAgain) {
+                fun back() { signInAgain = false; App.api.reload() }
+                androidx.activity.compose.BackHandler { back() }
+                SetupScreen(onDone = { signInAgain = false; saved = App.prefs.session() }, onCancel = ::back)
+            } else if (saved is Secret.Unreadable) {
+                SignInUnreadable(
+                    busy = (saved as Secret.Unreadable).busy,
+                    onAgain = {
+                        saved = withContext(Dispatchers.IO) { App.prefs.sealIfNeeded(); App.prefs.session(wait = true) }
+                        if (saved !is Secret.Unreadable) {
+                            App.api.reload()
+                            try { App.session.refresh() } catch (_: Exception) {}
+                        }
+                    },
+                    onSignIn = { signInAgain = true },
+                )
             } else {
                 AdaptiveShell(activity, ::logout)
                 ServerTrustPrompts(onLogout = ::logout)
@@ -433,6 +465,37 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             ),
         ) {
             LockScreen(vm = lockVm, onForgot = { forgetPin() })
+        }
+    }
+}
+
+/** The saved sign-in is still there, but the phone can't read it: says so, and what can be done. */
+@Composable
+private fun SignInUnreadable(busy: Boolean, onAgain: suspend () -> Unit, onSignIn: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            stringResource(if (busy) R.string.sign_in_busy_title else R.string.sign_in_lost_title),
+            style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(if (busy) R.string.sign_in_busy else R.string.sign_in_lost),
+            color = com.vknxworks.seerrctrl.ui.theme.CtrlColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 360.dp),
+        )
+        val again = { scope.launch { asking = true; onAgain(); asking = false }; Unit }
+        val wide = Modifier.widthIn(max = 360.dp).fillMaxWidth()
+        // First what most likely helps.
+        if (busy) {
+            Button(again, wide, enabled = !asking) { Text(stringResource(R.string.try_again)) }
+            TextButton(onSignIn) { Text(stringResource(R.string.sign_in_again)) }
+        } else {
+            Button(onSignIn, wide) { Text(stringResource(R.string.sign_in_again)) }
+            TextButton(again, enabled = !asking) { Text(stringResource(R.string.try_again)) }
         }
     }
 }

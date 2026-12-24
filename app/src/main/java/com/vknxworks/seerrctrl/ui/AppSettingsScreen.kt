@@ -183,7 +183,8 @@ private fun NotificationSection() {
     var unrestricted by remember { mutableStateOf(pm.isIgnoringBatteryOptimizations(ctx.packageName)) }
     // Checked again whenever the app comes back, so allowing (or blocking) them in Android's settings shows here.
     val access = rememberNotificationAccess {
-        s.notifyEnabled = true; App.prefs.resealCookie(); Notifier.schedule(ctx)
+        if (App.setNotifications(true)) Notifier.schedule(ctx)
+        else android.widget.Toast.makeText(ctx, R.string.notifications_not_changed, android.widget.Toast.LENGTH_LONG).show()
     }
     val canPost = access.granted
     val batteryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -214,7 +215,8 @@ private fun NotificationSection() {
             s.notifyEnabled && canPost,
         ) { on ->
             if (on && !canPost) access.request()
-            else { s.notifyEnabled = on; App.prefs.resealCookie(); resched() }
+            else if (App.setNotifications(on)) resched()
+            else android.widget.Toast.makeText(ctx, R.string.notifications_not_changed, android.widget.Toast.LENGTH_LONG).show()
         }
         if (s.notifyEnabled && canPost) {
             ItemDivider()

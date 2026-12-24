@@ -50,6 +50,8 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         if (pushType != null) delay(2_000)
         val event = pushType?.let { PushEvent(it, 0, 0) }
         if (!App.prefs.isConfigured || !App.settings.notifyEnabled) return Result.success()
+        // The session is there but can't be read now: nothing to ask the server with. The next check tries again.
+        if (App.prefs.session(wait = true) !is com.vknxworks.seerrctrl.data.Secret.Text) return Result.success()
         val me = try { App.api.obj("/auth/me") } catch (e: ApiException) {
             return if (e.code == 401 || e.code == 403 || pushType != null) Result.success() else Result.retry()
         } catch (_: Exception) { return if (pushType != null) Result.success() else Result.retry() }
