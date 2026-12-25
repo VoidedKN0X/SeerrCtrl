@@ -1107,4 +1107,5 @@
     <string name="settings_unreadable_sure_body">What is damaged has to be set up again. That can include your server, your sign-in and options such as \"Hide in screenshots\". The damaged files are kept until you log out.</string>
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="sign_in_not_deleted">The saved sign-in is still on this phone: it couldn\'t be deleted, usually because the storage is full. Free up some space, open SeerrCtrl again and sign out once more.</string>
 </resources>

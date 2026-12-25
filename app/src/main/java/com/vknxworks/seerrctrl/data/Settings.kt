@@ -75,10 +75,14 @@ class Settings(context: Context) {
         set(v) { _extAvatars.value = v; sp.edit().putBoolean("external_avatars", v).apply() }
 
     // Notifications
-    private val _notify = bool("notify_enabled", true)
+    private val _notify = mutableStateOf(sp.getBoolean("notify_enabled", true) && !Saved.settingsLost)
     var notifyEnabled: Boolean
         get() = _notify.value
-        set(v) { _notify.value = v; sp.edit().putBoolean("notify_enabled", v).apply() }
+        set(v) {
+            _notify.value = v
+            val edit = sp.edit().putBoolean("notify_enabled", v)
+            if (!Saved.settingsLost) edit.apply() else if (edit.commit()) Saved.chosen()
+        }
 
     /** Your own requests: approved, declined, available, failed. */
     private val _nMine = bool("notify_mine", true)

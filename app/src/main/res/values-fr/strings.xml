@@ -1050,4 +1050,5 @@
     <string name="settings_unreadable_sure_body">Ce qui est endommagé devra être configuré à nouveau, y compris peut-être votre serveur, votre connexion et des options comme « Masquer dans les captures d\'écran ». Les fichiers endommagés sont conservés jusqu\'à votre déconnexion.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="sign_in_not_deleted">La connexion enregistrée est toujours sur ce téléphone : elle n\'a pas pu être supprimée, le plus souvent parce que le stockage est plein. Libérez de l\'espace, rouvrez SeerrCtrl et déconnectez-vous à nouveau.</string>
 </resources>

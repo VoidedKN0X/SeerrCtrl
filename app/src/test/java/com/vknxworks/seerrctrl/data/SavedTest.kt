@@ -21,6 +21,8 @@ class SavedTest {
 
     private class Mem : SharedPreferences {
         private var held = mapOf<String, Any?>()
+        var full = false
+        var onCommit: (Map<String, Any?>) -> Unit = {}
         override fun getAll() = held
         override fun contains(key: String) = key in held
         override fun getString(key: String, d: String?) = held[key] as String? ?: d
@@ -42,18 +44,35 @@ class SavedTest {
             override fun putBoolean(k: String, v: Boolean) = with(k, v)
             override fun remove(k: String) = apply { next = next - k }
             override fun clear() = apply { next = emptyMap() }
-            override fun commit(): Boolean { held = next; return true }
+            override fun commit(): Boolean { if (full) return false; held = next; onCommit(next); return true }
             override fun apply() { held = next }
         }
     }
 
     private lateinit var dir: File
     @Before fun setUp() { dir = folder.newFolder() }
+    @org.junit.After fun writable() { dir.walk().forEach { it.setWritable(true) } }
 
+    /** The app starts again with what is on the disk. */
+    private fun next() = listOf("a", "b", "c").map { TwicePrefs(mems.getValue(it), File(dir, "$it.xml"), File(place(it), "$it.copy"), null, Executor { r -> r.run() }) }
+    private fun full(name: String, on: Boolean) {
+        mems.getValue(name).full = on
+        place(name).setWritable(!on)
+        // As root this would say nothing.
+        assertEquals("the folder can be written to", !on, runCatching { File(place(name), "probe").run { createNewFile() && delete() } }.getOrDefault(false))
+    }
+    private fun lost(p: List<TwicePrefs>) = p[0].getBoolean("settings_lost", false)
+
+    /** As sealWanted counts it. */
+    private fun notify(p: List<TwicePrefs>) = p[2].getBoolean("notify_enabled", true) && !lost(p)
+
+    private val mems = mutableMapOf<String, Mem>()
+    private fun place(name: String) = File(dir, "$name.d").apply { mkdirs() }
     private fun prefs(name: String, damaged: Boolean): TwicePrefs {
-        val file = File(dir, "$name.xml"); val copy = File(dir, "$name.copy")
+        val file = File(dir, "$name.xml"); val copy = File(place(name), "$name.copy")
+        val mem = Mem().also { mems[name] = it }
         if (damaged) { file.writeText("<map"); copy.writeText("x") }
-        return TwicePrefs(Mem(), file, copy, null, Executor { it.run() }).also { assertEquals(damaged, it.unreadable) }
+        return TwicePrefs(mem, file, copy, null, Executor { it.run() }).also { assertEquals(damaged, it.unreadable) }
     }
     private fun all(signIn: Boolean = false, lock: Boolean = false, rest: Boolean = false) =
         listOf(prefs("a", signIn), prefs("b", lock), prefs("c", rest))
@@ -100,5 +119,51 @@ class SavedTest {
             assertTrue(Saved.startNew(p, lockOn, erase))
             assertEquals(!lockOn, p[2].getBoolean("notify_enabled", true))
         }
+    }
+
+    @Test fun offCannotBeSavedAfterTheSettingsStartedAnew() {
+        val p = all(rest = true)
+        // The settings start anew, and from then on that place is full.
+        mems.getValue("c").onCommit = { full("c", true) }
+        assertTrue(Saved.startNew(p, lockOn = true, erase))
+        assertFalse(p[2].unreadable)
+        assertTrue(lost(p))
+        assertFalse(notify(p))
+        // Start over once more, now with settings that can be read, and the next start: still off.
+        assertTrue(Saved.startNew(p, lockOn = true, erase))
+        assertFalse(notify(p))
+        val q = next()
+        Saved.finishLost(q)
+        assertTrue(lost(q))
+        assertFalse(notify(q))
+        // There is room again: the start after that saves it, and only then the note goes.
+        mems.getValue("c").onCommit = {}
+        full("c", false)
+        val r = next()
+        Saved.finishLost(r)
+        assertFalse(lost(r))
+        assertFalse(r[2].getBoolean("notify_enabled", true))
+    }
+
+    @Test fun stoppedAfterTheSettingsStartedAnewTheyAreStillOff() {
+        val p = all(rest = true)
+        var stopped: List<TwicePrefs>? = null
+        // What is on the disk at the very moment the new settings are there.
+        mems.getValue("c").onCommit = { if (stopped == null && "notify_enabled" !in it) stopped = next() }
+        assertTrue(Saved.startNew(p, lockOn = true, erase))
+        val q = stopped!!
+        assertFalse(q[2].contains("notify_enabled"))
+        assertTrue(lost(q))
+        assertFalse(notify(q))
+        Saved.finishLost(q)
+        assertFalse(q[2].getBoolean("notify_enabled", true))
+        assertFalse(lost(q))
+    }
+
+    @Test fun withoutTheNoteTheSettingsStayUnreadable() {
+        val p = all(rest = true)
+        full("a", true)
+        assertFalse(Saved.startNew(p, lockOn = true, erase))
+        assertTrue(p[2].unreadable)
     }
 }

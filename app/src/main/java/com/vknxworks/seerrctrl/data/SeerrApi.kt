@@ -112,6 +112,22 @@ class SeerrApi(private val prefs: Prefs) {
         certChanged = false
     }
 
+    /** Signing out: the session is deleted from the phone first, and kept here to end it at the server after that. */
+    @Volatile private var leaving = false
+
+    /** Off the main thread: may wait for the secure storage. */
+    fun startSignOut() {
+        cookie
+        leaving = true
+        persistCookie = false
+    }
+
+    /** Told the server, or couldn't. Not when somebody is signing in again already. */
+    fun endSignOut() {
+        if (leaving) reload()
+        leaving = false
+    }
+
     /** The app locked: forget the session cookie if the lock seals it, until [reload] after unlocking. */
     fun lockDown() {
         if (!persistCookie || !prefs.sealWanted()) return
@@ -126,6 +142,7 @@ class SeerrApi(private val prefs: Prefs) {
 
     /** Points the client at a server that isn't saved yet (setup screen). */
     fun useCandidate(base: String, pinned: String, allowHttp: Boolean) {
+        leaving = false
         baseUrl = base.trimEnd('/')
         pin = pinned
         httpOk = allowHttp

@@ -1050,4 +1050,5 @@
     <string name="settings_unreadable_sure_body">Was beschädigt ist, musst du neu einrichten. Das können auch dein Server, deine Anmeldung und Optionen wie „In Screenshots verbergen“ sein. Die beschädigten Dateien werden aufbewahrt, bis du dich abmeldest.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="sign_in_not_deleted">Die gespeicherte Anmeldung ist noch auf diesem Telefon: Sie konnte nicht gelöscht werden, meist weil der Speicher voll ist. Schaffe etwas Platz, öffne SeerrCtrl erneut und melde dich noch einmal ab.</string>
 </resources>

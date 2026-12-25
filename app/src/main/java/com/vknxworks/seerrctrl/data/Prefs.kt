@@ -42,6 +42,8 @@ class Prefs(context: Context) {
     /** A newer cookie for the same sign-in. When it can't be saved now, the one from before stays. */
     @Synchronized
     fun saveNewerCookie(cookie: String) {
+        // Signed out meanwhile: an answer that comes in late doesn't bring the sign-in back.
+        if (savedSession.isNullOrEmpty()) return
         runCatching { put(texts.write(cookie, sealWanted())) }
     }
 
@@ -99,9 +101,11 @@ class Prefs(context: Context) {
     fun clearSession(): Boolean = sp.edit().remove(SESSION).commit().also { if (it) sp.dropAsides() }
 
     /** "Forgot PIN?" has started and isn't finished; on disk at once, so the next start can finish it. */
-    var resetStarted: Boolean
-        get() = sp.getBoolean("reset_started", false)
-        set(v) { sp.edit().apply { if (v) putBoolean("reset_started", true) else remove("reset_started") }.commit() }
+    val resetStarted: Boolean get() = sp.getBoolean("reset_started", false)
+
+    /** False: it isn't on the disk. */
+    fun noteReset(started: Boolean): Boolean =
+        sp.edit().apply { if (started) putBoolean("reset_started", true) else remove("reset_started") }.commit()
 
     /**
      * Starts decrypting the saved session on a background thread, so the Keystore's answer is (mostly) there by the
