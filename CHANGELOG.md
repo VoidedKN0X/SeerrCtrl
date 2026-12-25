@@ -2,6 +2,18 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.4 (2026-12-25)
+
+### Fixed
+- **A change is sent to the server once.** When the connection ended before the answer, SeerrCtrl could send the same change again by itself. It now says that no answer came and that the change may have been made, so you can check first.
+- A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change. Before, a deleted item could disappear from the list although the server never got the request.
+- **Damaged settings or a damaged sign-in no longer count as none.** Android reads such a file as an empty one, so SeerrCtrl could look signed out or go back to the standard settings without a word, and the next change replaced your own. The settings and the sign-in are now saved in two places with a checksum. If one is damaged, the other counts. If both are, SeerrCtrl says so, changes nothing, and lets you try again or start over. Until then nothing is checked in the background, and requests can't be approved from a notification.
+- When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, SeerrCtrl says so. Before, it came back at the next start without a word.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and SeerrCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so SeerrCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v1.20.3 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Seerr server. A build like the released one, updated from 1.20.2 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused. Test builds with made-up failures of the secure keys and a made-up fingerprint: with the secure storage failing at the start, 1.20.2 showed the set-up page instead of the lock screen, and this version shows the lock screen; with the key of the sign-in deleted, the sign-in on the phone stayed as it was saved, and a new one worked and was kept; with the PIN's key failing, the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, nothing was deleted, and the reset kept the server's address and settings; with notifications off it asked for a new sign-in, with notifications on the sign-in stayed. Not tried with SeerrCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Seerr server, and the new pages in Dutch, German and French.
