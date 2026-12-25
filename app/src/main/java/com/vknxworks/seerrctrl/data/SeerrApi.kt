@@ -184,6 +184,8 @@ class SeerrApi(private val prefs: Prefs) {
                     }
                     throw ApiException(r.code, errorMessage(r.code, text))
                 }
+                // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
+                if (once != null && text.trimStart().startsWith("<")) throw ApiException(r.code, App.str(R.string.page_answered))
                 parse(text)
             }
         }
