@@ -24,6 +24,9 @@ import com.vknxworks.seerrctrl.R
 
 class ApiException(val code: Int, message: String) : Exception(message)
 
+/** A change went out, but no answer came: it may have been carried out. */
+class NoAnswerException(message: String) : IOException(message)
+
 /**
  * Thin client for Seerr's /api/v1. Responses come back as org.json values so the app keeps working
  * when Seerr adds fields. Auth is Seerr's own session cookie (connect.sid), the same one the web UI uses.
@@ -164,8 +167,16 @@ class SeerrApi(private val prefs: Prefs) {
                 method == "GET" || method == "DELETE" -> null
                 else -> "{}".toRequestBody(JSON)
             }
-            val req = Request.Builder().url(url).method(method, rb).header("Accept", "application/json").build()
-            client.newCall(req).execute().use { r ->
+            // A change goes out once: OkHttp would repeat it by itself when the connection ends before the answer.
+            val once = if (method == "GET" || path.startsWith("/auth/")) null else Once(rb ?: ByteArray(0).toRequestBody())
+            val req = Request.Builder().url(url).method(method, once ?: rb).header("Accept", "application/json").build()
+            val answer = try {
+                client.newCall(req).execute()
+            } catch (e: IOException) {
+                if (once?.sent == true) throw NoAnswerException(App.str(R.string.no_answer_check_first))
+                throw e
+            }
+            answer.use { r ->
                 val text = r.body?.string().orEmpty()
                 if (!r.isSuccessful) {
                     if (r.code == 401 && persistCookie && cookie.isNotEmpty() && !path.startsWith("/auth/")) {

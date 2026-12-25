@@ -1039,4 +1039,5 @@
     <string name="sign_in_again">Se reconnecter</string>
     <string name="sign_in_not_saved">Connecté, mais le stockage sécurisé du téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="notifications_not_changed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
+    <string name="no_answer_check_first">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
 </resources>
