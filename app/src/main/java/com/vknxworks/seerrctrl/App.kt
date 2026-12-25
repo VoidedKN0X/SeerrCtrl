@@ -75,8 +75,14 @@ object App {
      * the lock's key is forgotten. Throws, with the lock still on, when the sign-in can't be saved now.
      */
     fun disableLock() {
-        prefs.sealSession(seal = false)
-        lock.disable()
+        try {
+            prefs.sealSession(seal = false)
+            lock.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            prefs.sealIfNeeded()
+            throw e
+        }
     }
 
     /**

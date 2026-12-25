@@ -275,7 +275,8 @@ private fun finishPinReset(ctx: android.content.Context): Boolean {
     App.api.reload()
     Notifier.dropPush(ctx)
     forgetAccountData(ctx, wait = true)
-    App.lock.disable()
+    // The note stays: the next start does the rest.
+    if (runCatching { App.lock.disable() }.isFailure) return false
     App.prefs.noteReset(false)
     return true
 }
