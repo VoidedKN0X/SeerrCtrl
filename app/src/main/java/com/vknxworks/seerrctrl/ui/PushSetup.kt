@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.data.turnedIntoARead
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.content.ClipData
 import android.content.ClipDescription
@@ -106,7 +107,7 @@ private suspend fun sendTest(endpoint: String): Boolean = withContext(Dispatcher
         val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
         val body = JSONObject().put("app", "SeerrCtrl").put("notification_type", PushEvent.TEST).toString()
         client.newCall(Request.Builder().url(endpoint).post(body.toRequestBody("application/json".toMediaType())).build())
-            .execute().use { it.isSuccessful }
+            .execute().use { it.isSuccessful && !turnedIntoARead(it, "POST") }
     }.getOrDefault(false)
 }
 

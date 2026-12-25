@@ -194,6 +194,7 @@ class SeerrApi(private val prefs: Prefs) {
                 throw e
             }
             answer.use { r ->
+                if (once != null && turnedIntoARead(r, method)) throw ApiException(0, App.str(R.string.error_change_redirected, r.request.url.host))
                 val text = r.body?.string().orEmpty()
                 if (!r.isSuccessful) {
                     if (r.code == 401 && persistCookie && cookie.isNotEmpty() && !path.startsWith("/auth/")) {

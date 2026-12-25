@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change. Before, a deleted item could disappear from the list although the server never got the request.
 - **Damaged settings or a damaged sign-in no longer count as none.** Android reads such a file as an empty one, so SeerrCtrl could look signed out or go back to the standard settings without a word, and the next change replaced your own. The settings and the sign-in are now saved in two places with a checksum. If one is damaged, the other counts. If both are, SeerrCtrl says so, changes nothing, and lets you try again or start over. Until then nothing is checked in the background, and requests can't be approved from a notification.
 - When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, SeerrCtrl says so. Before, it came back at the next start without a word.
+- **A change that Seerr sends on to another address is no longer taken for done.** Approving or deleting a request was then answered with "ok" although nothing had happened. SeerrCtrl now says that it wasn't carried out.
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and SeerrCtrl says so.
