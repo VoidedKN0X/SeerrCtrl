@@ -266,16 +266,18 @@ private fun forgetAccountData(ctx: android.content.Context, wait: Boolean = fals
 
 /**
  * "Forgot PIN?" from here on needs nothing any more: the sign-in and what came with it go first, the app lock last.
- * Cut off halfway, the lock is still on and the next start does this again.
+ * Cut off halfway, or when the sign-in can't be deleted (false), the lock is still on and the next start does this again.
  */
-private fun finishPinReset(ctx: android.content.Context) {
-    App.prefs.clearSession()
+private fun finishPinReset(ctx: android.content.Context): Boolean {
+    if (!App.prefs.clearSession()) return false
+    com.vknxworks.seerrctrl.data.Saved.dropAsides()
     App.session.clear()
     App.api.reload()
     Notifier.dropPush(ctx)
     forgetAccountData(ctx, wait = true)
     App.lock.disable()
     App.prefs.resetStarted = false
+    return true
 }
 
 /** Where a notification asked to go; picked up by whichever layout is showing. */
@@ -305,6 +307,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             // Best effort: end the session on the server too, then forget it here.
             try { withTimeout(4000) { App.api.post("/auth/logout") } } catch (_: Exception) {}
             App.prefs.clearSession()
+            com.vknxworks.seerrctrl.data.Saved.dropAsides()
             App.session.clear()
             App.api.reload()
             Notifier.dropPush(activity)
@@ -325,11 +328,13 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
 
     /** "Forgot PIN?": the sign-in can't be decrypted without it, so log out and turn the lock off, in that order. */
     fun forgetPin() {
+        fun failed() = android.widget.Toast.makeText(activity, R.string.settings_unreadable_failed, android.widget.Toast.LENGTH_LONG).show()
+        if (!com.vknxworks.seerrctrl.data.Saved.forgetUnreadable()) return failed()
         App.prefs.resetStarted = true
         scope.launch {
             // The lock screen stays until everything is gone. A sign-in the lock doesn't seal is ended on the server too.
             if (withContext(Dispatchers.IO) { App.prefs.sessionCookie }.isNotBlank()) try { withTimeout(4000) { App.api.post("/auth/logout") } } catch (_: Exception) {}
-            finishPinReset(activity)
+            if (!finishPinReset(activity)) return@launch failed()
             MainTab.selected = MainTab.DISCOVER
             signedIn = false
             lockVm.reset()
@@ -348,6 +353,13 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
+    // The settings, the server or the sign-in can't be read: nothing else until that is solved.
+    if (com.vknxworks.seerrctrl.data.Saved.unreadable) {
+        if (lockVm.locked) LockScreen(vm = lockVm, onForgot = { forgetPin() })
+        else com.vknxworks.seerrctrl.ui.SettingsNotice({}, { com.vknxworks.seerrctrl.data.Saved.tryAgain(activity) }) { com.vknxworks.seerrctrl.data.Saved.startOver(activity, App.lock.vault.enabled, App.prefs::clearSession) }
+        return
     }
 
     // Session ended on the server (expired, revoked, password changed): sign in again.

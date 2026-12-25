@@ -1041,4 +1041,13 @@
     <string name="notifications_not_changed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
     <string name="no_answer_check_first">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
     <string name="page_answered">Er antwoordde een webpagina in plaats van Seerr, dus dit is waarschijnlijk niet gebeurd.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Wat SeerrCtrl op deze telefoon bewaarde (de instellingen, je server of je aanmelding) is beschadigd of leeg. Er is niets gewijzigd. SeerrCtrl wacht tot het gelezen kan worden, of tot je opnieuw begint.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen?</string>
+    <string name="settings_unreadable_sure_body">Wat beschadigd is, moet je opnieuw instellen. Dat kan ook je server, je aanmelding en opties zoals \"Verbergen in screenshots\" zijn. De beschadigde bestanden worden bewaard tot je uitlogt.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.vknxworks.seerrctrl.data
 
 import com.vknxworks.seerrctrl.data.lock.LockVault
 import android.content.Context
+import com.vknxworks.seerrctrl.data.lock.TwicePrefs
 import androidx.annotation.StringRes
 import com.vknxworks.seerrctrl.R
 import android.os.SystemClock
@@ -30,7 +31,7 @@ enum class LockAgain(@StringRes val label: Int, val millis: Long) {
  */
 class LockSettings(context: Context) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences("app_lock", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.of(appContext, "app_lock")
     val vault = LockVault(appContext, "seerrctrl")
 
     private var _legacy by mutableStateOf(prefs.contains(KEY_PIN_HASH))
@@ -59,13 +60,13 @@ class LockSettings(context: Context) {
     }
 
     /** FLAG_SECURE: screenshots and screen recordings show a blank screen. Off by default. */
-    private var _hideShots by mutableStateOf(prefs.getBoolean(KEY_HIDE_SCREENSHOTS, false))
+    private var _hideShots by mutableStateOf(prefs.getBoolean(KEY_HIDE_SCREENSHOTS, prefs.unreadable))
     var hideScreenshots: Boolean
         get() = _hideShots
         set(v) { _hideShots = v; prefs.edit().putBoolean(KEY_HIDE_SCREENSHOTS, v).apply() }
 
     /** The recent-apps view shows a blank card instead of the app. Off by default. */
-    private var _hideRecents by mutableStateOf(prefs.getBoolean(KEY_HIDE_RECENTS, false))
+    private var _hideRecents by mutableStateOf(prefs.getBoolean(KEY_HIDE_RECENTS, prefs.unreadable))
     var hideRecents: Boolean
         get() = _hideRecents
         set(v) { _hideRecents = v; prefs.edit().putBoolean(KEY_HIDE_RECENTS, v).apply() }

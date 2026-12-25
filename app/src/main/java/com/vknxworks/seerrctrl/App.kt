@@ -33,6 +33,7 @@ object App {
     fun init(ctx: Context) {
         if (::prefs.isInitialized) return
         appContext = ctx.applicationContext
+        com.vknxworks.seerrctrl.data.Saved.look(appContext)
         prefs = Prefs(ctx.applicationContext)
         // The Keystore decrypt of the saved session starts now, off the main thread, while the rest of the
         // app starts. The first screen still waits for its result before deciding signed in or not.

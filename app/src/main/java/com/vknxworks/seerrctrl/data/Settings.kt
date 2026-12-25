@@ -1,6 +1,7 @@
 package com.vknxworks.seerrctrl.data
 
 import android.content.Context
+import com.vknxworks.seerrctrl.data.lock.TwicePrefs
 import androidx.annotation.StringRes
 import com.vknxworks.seerrctrl.R
 import androidx.compose.runtime.getValue
@@ -15,7 +16,7 @@ enum class ThemeMode(@StringRes val label: Int) {
 
 /** App preferences, backed by SharedPreferences and observable from Compose. */
 class Settings(context: Context) {
-    private val sp = context.getSharedPreferences("seerr_settings", Context.MODE_PRIVATE)
+    private val sp = TwicePrefs.of(context, "seerr_settings")
 
     init {
         // Versions before 1.4.10 stored the choice for the old opt-in stats under keys starting with

@@ -2,10 +2,11 @@ package com.vknxworks.seerrctrl.data
 
 import com.vknxworks.seerrctrl.data.lock.LockVault
 import android.content.Context
+import com.vknxworks.seerrctrl.data.lock.TwicePrefs
 
 /** Saved server address and session. The session cookie is encrypted with an Android Keystore key, see [KeystoreCrypto]. */
 class Prefs(context: Context) {
-    private val sp = context.getSharedPreferences("seerrctrl", Context.MODE_PRIVATE)
+    private val sp = TwicePrefs.of(context, "seerrctrl")
 
     var baseUrl: String
         get() = sp.getString("base_url", "") ?: ""
@@ -59,12 +60,14 @@ class Prefs(context: Context) {
      * [sealWanted], and gives one made with a key from an earlier version a new one. What can't be opened stays as it is.
      */
     fun sealIfNeeded() {
+        // Whether the session should be sealed is one of the settings.
+        if (Saved.unreadable) return
         runCatching { sealSession(sealWanted()) }
     }
 
     /** At the start, off the main thread: a session the lock doesn't seal gets a new key while the old one still works. */
     fun renewKey() {
-        if (!sealWanted()) runCatching { sealSession(false) }
+        if (!Saved.unreadable && !sealWanted()) runCatching { sealSession(false) }
     }
 
     /** "Self-signed certificate" option. Now only means "a certificate is (or should be) pinned". */
@@ -91,11 +94,9 @@ class Prefs(context: Context) {
     /** True once a sign-in has worked; cleared on log out. Also while the phone can't read the saved session. */
     val isConfigured: Boolean get() = baseUrl.isNotBlank() && !savedSession.isNullOrEmpty()
 
-    /** On disk when this returns: the app lock only comes off after it. */
+    /** On disk when this returns true: the app lock only comes off after it. */
     @Synchronized
-    fun clearSession() {
-        sp.edit().remove(SESSION).commit()
-    }
+    fun clearSession(): Boolean = sp.edit().remove(SESSION).commit().also { if (it) sp.dropAsides() }
 
     /** "Forgot PIN?" has started and isn't finished; on disk at once, so the next start can finish it. */
     var resetStarted: Boolean

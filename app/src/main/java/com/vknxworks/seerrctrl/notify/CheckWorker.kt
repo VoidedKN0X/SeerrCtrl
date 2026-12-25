@@ -45,6 +45,8 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
 
     private suspend fun check(): Result {
         App.init(applicationContext)
+        // Whether notifications are on, or which account it is, can't be read: the next check looks again.
+        if (com.vknxworks.seerrctrl.data.Saved.unreadable) return Result.success()
         val pushType = inputData.getString(KEY_PUSH_TYPE)
         // A push arrives the moment Seerr acts; give it a moment to finish writing the request or issue.
         if (pushType != null) delay(2_000)
