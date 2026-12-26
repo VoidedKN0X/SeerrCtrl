@@ -56,7 +56,7 @@ class PretendPhone {
         val sealed = seal.seal(PIN, ByteArray(32) { 9 })
         val saved = TwicePrefs.lock(phone, "app_lock_vault", "pin_wrapped_key")
         assertTrue(LockVault.writePin(saved, sealed, PIN.length, true) { Base64.getEncoder().encodeToString(it) })
-        val vault = LockVault(phone, "test") { now }
+        val vault = LockVault(phone, "test").also { it.clock = { now } }
         // With fewer rounds, and without Android's Base64, which a PC doesn't have.
         val keeper = PinKeeper(seal, { SavedPin(KEY, sealed.salt, sealed.wrapped, sealed.check) }, { _, _, _ -> }, {})
         LockVault::class.java.getDeclaredField("pinKeeper").apply { isAccessible = true }.set(vault, keeper)

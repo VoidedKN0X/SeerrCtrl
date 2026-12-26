@@ -38,12 +38,7 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Nothing here ever stores the PIN itself.
  */
-class LockVault(
-    context: Context,
-    private val aliasPrefix: String,
-    /** Goes on in standby, and changing the date or time doesn't touch it. */
-    private val clock: () -> Long = SystemClock::elapsedRealtime,
-) {
+class LockVault(context: Context, private val aliasPrefix: String) {
     private val appContext = context.applicationContext
     private val prefs = TwicePrefs.lock(appContext, "app_lock_vault", K_PIN_WRAPPED)
     private val random = SecureRandom()
@@ -60,10 +55,13 @@ class LockVault(
     val pinLength: Int get() = prefs.getInt(K_PIN_LENGTH, 0)
 
     private val vaultKey = KeyInMemory()
-    private val fingerprintPass = OncePass(PASS_MS, clock)
+
+    /** Goes on in standby, and changing the date or time doesn't touch it. Another one only in tests. */
+    internal var clock: () -> Long = SystemClock::elapsedRealtime
+    private val fingerprintPass = OncePass(PASS_MS) { clock() }
 
     /** The fingerprint prompt that turns it on is open. Locking ends that too: its late answer must not count. */
-    private val enrolment = OncePass(ENROL_MS, clock)
+    private val enrolment = OncePass(ENROL_MS) { clock() }
 
     /** The vault key is in memory: the app is unlocked. */
     val isOpen: Boolean get() = vaultKey.isSet
@@ -145,7 +143,11 @@ class LockVault(
     }
 
     /** The same check with the same count, before fingerprint unlock is turned on: once right, [biometricEnrolCipher] works once. */
-    fun allowFingerprint(pin: String): PinResult = unlockWithPin(pin).also { if (it == PinResult.Ok && isOpen) fingerprintPass.give() }
+    fun allowFingerprint(pin: String): PinResult = unlockWithPin(pin).also {
+        if (it == PinResult.Ok) fingerprintPass.give()
+        // Asked after giving: a lock in between must not leave it behind.
+        if (!isOpen) fingerprintPass.drop()
+    }
 
     enum class PinResult {
         Ok, Wrong, LockedOut,
@@ -341,6 +343,7 @@ class LockVault(
         val key = runCatching { cipher.doFinal(data, IV_LEN, data.size - IV_LEN) }.getOrNull() ?: return false
         if (key.size != 32) return false
         if (!pinKeyLost) failedAttempts = 0
+        fingerprintPass.drop()
         vaultKey.set(key)
         prefs.opened()
         key.fill(0)
@@ -377,16 +380,16 @@ class LockVault(
      * Turns the lock off after its PIN was confirmed. [unseal] first saves without the lock everything it sealed, and
      * throws when it can't. Refused when the app locked since the PIN was checked: what is still sealed couldn't be opened,
      * and would be lost with the lock. After any failure the lock is still on, and [sealAgain] runs; what that can't do
-     * while locked belongs to the next unlock.
+     * while locked belongs to the next unlock. Inline, so that both may suspend.
      */
-    fun turnOff(sealAgain: () -> Unit = {}, unseal: () -> Unit = {}) {
+    inline fun turnOff(sealAgain: () -> Unit = {}, unseal: () -> Unit = {}) {
         if (!isOpen) throw LockStillOnException()
         try {
             unseal()
             if (!isOpen) throw LockStillOnException()
             disable()
         } catch (e: Exception) {
-            runCatching(sealAgain)
+            runCatching { sealAgain() }
             throw e
         }
     }
