@@ -92,6 +92,7 @@
              the app, so it's removed. -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
             tools:node="remove" />
         <!-- WorkManager's diagnostics hook (only for adb dumps) isn't needed in the app. -->
         <receiver

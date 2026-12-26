@@ -30,6 +30,9 @@ object App {
     /** A plural from strings.xml, for code that has no Context of its own. */
     fun plural(@PluralsRes id: Int, count: Int, vararg args: Any?): String = appContext.resources.getQuantityString(id, count, *args)
 
+    /** Seerr took the sign-in: the background check may use it again, and its notification goes. */
+    fun signInWorks() = com.vknxworks.seerrctrl.notify.CheckWorker.Refused.end(appContext)
+
     fun init(ctx: Context) {
         if (::prefs.isInitialized) return
         appContext = ctx.applicationContext

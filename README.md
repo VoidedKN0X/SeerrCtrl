@@ -179,8 +179,6 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 
 SeerrCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X), or tap **Support SeerrCtrl** under **About** on the **You** page (tap your profile picture). Starring the repo and [reporting bugs](https://github.com/VoidedKN0X/SeerrCtrl/issues/new/choose) helps too; **Report a bug** in the same About section opens the issues page. Bug reports and ideas use a short form that asks for what's needed.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 ## The Ctrl series
 
 Native apps for self-hosted services and everyday tools, all with the same design. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).

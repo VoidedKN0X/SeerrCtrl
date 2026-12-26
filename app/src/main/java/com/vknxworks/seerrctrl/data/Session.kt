@@ -36,6 +36,7 @@ class Session(private val api: SeerrApi) {
     suspend fun refresh() {
         loadPublic()
         me = api.obj("/auth/me")
+        App.signInWorks()
     }
 
     fun updateMe(user: JSONObject) { me = user }

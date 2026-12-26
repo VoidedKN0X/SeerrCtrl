@@ -22,7 +22,15 @@ import java.util.concurrent.TimeUnit
 import com.vknxworks.seerrctrl.App
 import com.vknxworks.seerrctrl.R
 
-class ApiException(val code: Int, message: String) : Exception(message)
+/** [own]: Seerr said this itself, with its own error text, not a page from something in between (a proxy, a hotel's network). */
+class ApiException(
+    val code: Int,
+    message: String,
+    /** In a form Seerr uses; a page from something in between isn't. */
+    val own: Boolean = false,
+    /** Seerr's very own words for somebody who isn't signed in, see [saysSignedOut]. */
+    val signedOut: Boolean = false,
+) : Exception(message)
 
 /** A change went out, but no answer came: it may have been carried out. */
 class NoAnswerException(message: String) : IOException(message)
@@ -197,10 +205,9 @@ class SeerrApi(private val prefs: Prefs) {
                 if (once != null && turnedIntoARead(r, method)) throw ApiException(0, App.str(R.string.error_change_redirected, r.request.url.host))
                 val text = r.body?.string().orEmpty()
                 if (!r.isSuccessful) {
-                    if (r.code == 401 && persistCookie && cookie.isNotEmpty() && !path.startsWith("/auth/")) {
-                        sessionExpired = true
-                    }
-                    throw ApiException(r.code, errorMessage(r.code, text))
+                    val no = ApiException(r.code, errorMessage(r.code, text), own = seerrSaid(text), signedOut = saysSignedOut(r.code, text))
+                    if (persistCookie && cookie.isNotEmpty() && !path.startsWith("/auth/") && RefusedSignIn.isRefusal(no)) askWhetherSignedIn()
+                    throw no
                 }
                 // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
                 if (once != null && text.trimStart().startsWith("<")) throw ApiException(r.code, App.str(R.string.page_answered))
@@ -259,6 +266,26 @@ class SeerrApi(private val prefs: Prefs) {
         return try { JSONTokener(t).nextValue() } catch (_: Exception) { t }
     }
 
+    private val asked = AskedLately()
+
+    /**
+     * Seerr says the same to an ended session as to somebody who may not do something. Everybody who is signed in may ask
+     * /auth/me, so only a no there means that the session ended. Something in between (a proxy, a hotel's Wi-Fi) never does.
+     */
+    private suspend fun askWhetherSignedIn() {
+        val mark = signInMark()
+        if (!asked.mayAsk(mark, android.os.SystemClock.elapsedRealtime())) return
+        try {
+            obj("/auth/me")
+        } catch (e: ApiException) {
+            if (e.signedOut && persistCookie && signInMark() == mark) sessionExpired = true
+        } catch (_: IOException) {
+        }
+    }
+
+    /** What a refused sign-in is remembered by, without the sign-in itself. */
+    fun signInMark(): String = RefusedSignIn.mark(baseUrl, cookie)
+
     private fun errorMessage(code: Int, text: String): String {
         val msg = try {
             val j = JSONObject(text)
@@ -304,7 +331,8 @@ class SeerrApi(private val prefs: Prefs) {
                 req0.newBuilder().header("Cookie", "$COOKIE=$cookie").build()
             } else req0.newBuilder().removeHeader("Cookie").build()
             val resp = chain.proceed(req)
-            if (same) {
+            // With a 401 or 403 can come a session for nobody: kept in place of the saved one, the same refused sign-in would look like a new one.
+            if (same && !(persistCookie && (resp.code == 401 || resp.code == 403))) {
                 resp.headers("Set-Cookie").firstOrNull { it.startsWith("$COOKIE=") }?.let { sc ->
                     val v = sc.substringAfter("=").substringBefore(";")
                     // Asked without our session (locked, or it can't be read now), the answer belongs to nobody: it must

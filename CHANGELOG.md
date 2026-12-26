@@ -2,6 +2,14 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.6 (2026-12-26)
+
+### Fixed
+- **A proxy, a VPN or a hotel's Wi-Fi that answers "401" no longer signs you out.** SeerrCtrl took that for Seerr's answer and deleted the sign-in. And when Seerr did end your session, the app only said that you don't have permission. Now it asks Seerr whether you're still signed in, and only its own no takes you to the sign-in screen.
+- **A sign-in that Seerr refused is no longer sent again by the background check.** It asked with the ended session every 15 minutes. Now it stops until you sign in again. A page from something in between (a proxy, a hotel's network) isn't taken for that; then it goes on trying. A notification says that notifications have stopped.
+- **Checks in the background also run while your internet is down.** On a Wi-Fi without internet they waited, also when Seerr was right there at home.
+- When the app lock is turned off while the phone's secure storage is busy, the saved sign-in could stay locked with a key that was then deleted, so that you had to sign in again. Found by reading the code. Now the lock stays on and says so.
+
 ## v1.20.5 (2026-12-26)
 
 Checked before this release was published, with a made-up Seerr server. On a Samsung Galaxy S9 with a build like the released one: updated from 1.20.4 with the app lock on, the PIN and the sign-in were kept and a wrong PIN was refused; a request after a short pause, at a server that closes unused connections (1.20.4: it never arrived; now: it arrived once), and one without an answer (sent once, with the new message); on the PIN pages a wrong and a too easy PIN, Cancel, Back while the PIN was checked and saved, a new PIN, and the keys staying in their place; the lock off and on again with a restart after each, "Forgot PIN?" (the server's address stays filled in), and the five main pages. On an Android emulator, with its pretend fingerprint reader: turning on fingerprint unlock (the PIN first), opening with the finger, a finger that isn't known, Cancel, the app locking while Android's question is open, another finger added on the phone (the PIN is needed again), "Forgot PIN?" with a phone screen lock, approving and declining a request after a short pause, and the PIN pages in German, French and Dutch, with large text and sideways. Not tried: a real Seerr server, a real finger, and locking in the very moment a PIN is checked (that part was checked with unit tests).

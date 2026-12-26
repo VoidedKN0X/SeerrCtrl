@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ object Notifier {
     const val CH_PENDING = "pending_requests"
     const val CH_ISSUES = "issues"
     private const val WORK = "seerr-check"
+    private const val REFUSED_ID = 1
 
     /** Bumped after each check so open screens (tab badges) refresh. */
     var version by mutableIntStateOf(0)
@@ -62,12 +66,22 @@ object Notifier {
         )
     }
 
+    // Also a Wi-Fi without internet: Seerr is often at home. NetworkType.CONNECTED alone waits until Android has reached the internet.
+    private val online = Constraints.Builder().setRequiredNetworkRequest(
+        NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(),
+        NetworkType.CONNECTED,
+    ).build()
+
+    /** A Wi-Fi that wants you to sign in on its own page first: only that page would answer there. */
+    fun behindSignInPage(context: Context): Boolean = context.getSystemService(ConnectivityManager::class.java)
+        ?.run { getNetworkCapabilities(activeNetwork) }?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
+
     fun schedule(ctx: Context) {
         val s = App.settings
         if (!s.notifyEnabled || !App.prefs.isConfigured) { cancel(ctx); return }
         channels(ctx)
         val req = PeriodicWorkRequestBuilder<CheckWorker>(s.notifyEveryMinutes.coerceAtLeast(15).toLong(), TimeUnit.MINUTES)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(online)
             .build()
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req)
         // Registering again at start-up recovers from a reinstalled ntfy; with the same token ntfy keeps the address.
@@ -82,7 +96,7 @@ object Notifier {
             OneTimeWorkRequestBuilder<CheckWorker>()
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .setInputData(workDataOf(CheckWorker.KEY_PUSH_TYPE to event.type))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setConstraints(online)
                 .build(),
         )
     }
@@ -92,7 +106,7 @@ object Notifier {
         WorkManager.getInstance(ctx).enqueueUniqueWork(
             "$WORK-now", ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<CheckWorker>()
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setConstraints(online)
                 .build(),
         )
     }
@@ -112,6 +126,7 @@ object Notifier {
         wm.cancelUniqueWork("$WORK-push")
         NotificationManagerCompat.from(ctx).cancelAll()
         ctx.getSharedPreferences("notify_state", Context.MODE_PRIVATE).edit().clear().apply()
+        CheckWorker.Refused.end(ctx)
         // Approve/Decline buttons handed out for this sign-in stop working, even if another app kept a copy.
         ctx.getSharedPreferences("notify_state_token", Context.MODE_PRIVATE).edit().remove(KEY_ACTION).commit()
     }
@@ -211,6 +226,29 @@ object Notifier {
         NotificationManagerCompat.from(ctx).notify(id, b.build())
     }
 
+    /** Seerr refused the saved sign-in, so no news comes any more. No name of anybody or a server in it. False: it couldn't be shown. */
+    @Suppress("MissingPermission")
+    fun postRefused(ctx: Context): Boolean {
+        if (!canPost(ctx)) return false
+        channels(ctx)
+        val open = Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val text = App.str(R.string.notify_refused_text)
+        val n = NotificationCompat.Builder(ctx, CH_MINE)
+            .setSmallIcon(R.drawable.ic_stat_seerr)
+            .setContentTitle(App.str(R.string.notify_refused_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(PendingIntent.getActivity(ctx, REFUSED_ID, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .build()
+        return runCatching { NotificationManagerCompat.from(ctx).notify(REFUSED_ID, n) }.isSuccess
+    }
+
+    fun cancelRefused(ctx: Context) {
+        runCatching { NotificationManagerCompat.from(ctx).cancel(REFUSED_ID) }
+    }
+
     /**
      * The app lock was just turned on: notifications already in the shade are posted again without their details,
      * posters or Approve/Decline buttons. Tapping one still opens the same item, behind the lock.
@@ -220,7 +258,7 @@ object Notifier {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         val active = runCatching { nm.activeNotifications }.getOrNull() ?: return
         for (sbn in active) {
-            if (sbn.packageName != ctx.packageName) continue
+            if (sbn.packageName != ctx.packageName || sbn.id == REFUSED_ID) continue
             val n = sbn.notification
             val channel = n.channelId ?: CH_MINE
             if (!canPost(ctx)) { nm.cancel(sbn.tag, sbn.id); continue }

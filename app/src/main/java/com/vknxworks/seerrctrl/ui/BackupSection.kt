@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.seerrctrl.App
@@ -44,10 +45,11 @@ import java.time.OffsetDateTime
 @Composable
 fun BackupSection() {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     val snack = LocalSnackbar.current
     var pending by remember { mutableStateOf<SettingsBackup?>(null) }
-    fun say(id: Int) { scope.launch { snack.showSnackbar(ctx.getString(id)) } }
+    fun say(id: Int) { scope.launch { snack.showSnackbar(texts.getString(id)) } }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult

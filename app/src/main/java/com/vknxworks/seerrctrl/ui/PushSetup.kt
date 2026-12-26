@@ -132,7 +132,7 @@ fun PushRows(tick: Int) {
     ) { v ->
         when {
             v == PUSH_OFF -> setPush(ctx, false)
-            !ntfyInstalled -> Toast.makeText(ctx, ctx.getString(R.string.push_ntfy_missing), Toast.LENGTH_LONG).show()
+            !ntfyInstalled -> Toast.makeText(ctx, R.string.push_ntfy_missing, Toast.LENGTH_LONG).show()
             else -> setPush(ctx, true)
         }
     }
@@ -185,7 +185,7 @@ fun PushRows(tick: Int) {
         GroupRow(stringResource(R.string.push_test), stringResource(R.string.push_test_body), Icons.Outlined.Send, onClick = {
             scope.launch {
                 val ok = sendTest(endpoint)
-                Toast.makeText(ctx, ctx.getString(if (ok) R.string.push_test_sent else R.string.push_test_failed), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, if (ok) R.string.push_test_sent else R.string.push_test_failed, Toast.LENGTH_LONG).show()
             }
         })
     }

@@ -212,6 +212,8 @@
     <string name="request_update">Mise à jour d\'une demande</string>
     <string name="unlock_to_see_details">Déverrouillez pour voir les détails</string>
     <string name="notify_locked_text">Déverrouillez SeerrCtrl pour voir les détails</string>
+    <string name="notify_refused_title">Les notifications sont arrêtées</string>
+    <string name="notify_refused_text">Seerr a refusé la connexion enregistrée. Ouvrez SeerrCtrl pour vous reconnecter.</string>
     <string name="poster_size">Taille des affiches</string>
     <string name="small">Petite</string>
     <string name="medium">Moyenne</string>

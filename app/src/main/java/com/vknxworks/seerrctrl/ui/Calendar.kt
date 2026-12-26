@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.provider.CalendarContract
@@ -73,7 +74,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.seerrctrl.R
 
@@ -188,6 +188,7 @@ fun CalendarScreen() {
             Loaded(load) { events ->
                 val byDay = remember(events) { events.groupBy { it.date } }
                 val today = LocalDate.now()
+                val locale = LocalConfiguration.current.locales[0]
                 val shown = when (val sel = selected) {
                     null -> events.filter { YearMonth.from(it.date) == month && (month != YearMonth.now() || !it.date.isBefore(today)) }
                     else -> byDay[sel].orEmpty()
@@ -200,7 +201,7 @@ fun CalendarScreen() {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 selected?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
-                                    ?: if (month == YearMonth.now()) stringResource(R.string.coming_up_this_month) else month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.year,
+                                    ?: if (month == YearMonth.now()) stringResource(R.string.coming_up_this_month) else month.month.getDisplayName(TextStyle.FULL, locale) + " " + month.year,
                                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                             )
                             if (selected != null) TextButton({ selected = null }) { Text(stringResource(R.string.whole_month)) }
@@ -236,7 +237,8 @@ private fun MonthGrid(
     onMonth: (YearMonth) -> Unit,
     onDay: (LocalDate) -> Unit,
 ) {
-    val firstDow = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val locale = LocalConfiguration.current.locales[0]
+    val firstDow = WeekFields.of(locale).firstDayOfWeek
     val days = (0 until 7).map { firstDow.plus(it.toLong()) }
     val lead = (month.atDay(1).dayOfWeek.value - firstDow.value + 7) % 7
     val cells = List(lead) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
@@ -245,7 +247,7 @@ private fun MonthGrid(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton({ onMonth(month.minusMonths(1)) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.previous_month)) }
             Text(
-                month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.year,
+                month.month.getDisplayName(TextStyle.FULL, locale) + " " + month.year,
                 style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
             )
             IconButton({ onMonth(month.plusMonths(1)) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.next_month)) }
@@ -253,7 +255,7 @@ private fun MonthGrid(
         Row {
             days.forEach { d: DayOfWeek ->
                 Text(
-                    d.getDisplayName(TextStyle.NARROW, Locale.getDefault()), Modifier.weight(1f), textAlign = TextAlign.Center,
+                    d.getDisplayName(TextStyle.NARROW, locale), Modifier.weight(1f), textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

@@ -212,6 +212,8 @@
     <string name="request_update">Anfrage-Update</string>
     <string name="unlock_to_see_details">Entsperren, um Details zu sehen</string>
     <string name="notify_locked_text">Entsperre SeerrCtrl, um Details zu sehen</string>
+    <string name="notify_refused_title">Es kommen keine Benachrichtigungen mehr</string>
+    <string name="notify_refused_text">Seerr hat die gespeicherte Anmeldung abgelehnt. Öffne SeerrCtrl, um dich neu anzumelden.</string>
     <string name="poster_size">Postergröße</string>
     <string name="small">Klein</string>
     <string name="medium">Mittel</string>

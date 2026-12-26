@@ -17,6 +17,7 @@ import com.vknxworks.seerrctrl.data.ApiException
 import com.vknxworks.seerrctrl.data.IssueTypes
 import com.vknxworks.seerrctrl.data.MediaStatus
 import com.vknxworks.seerrctrl.data.Perm
+import com.vknxworks.seerrctrl.data.RefusedSignIn
 import com.vknxworks.seerrctrl.data.RequestStatus
 import com.vknxworks.seerrctrl.data.bool
 import com.vknxworks.seerrctrl.data.int
@@ -48,15 +49,23 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         // Whether notifications are on, or which account it is, can't be read: the next check looks again.
         if (com.vknxworks.seerrctrl.data.Saved.unreadable) return Result.success()
         val pushType = inputData.getString(KEY_PUSH_TYPE)
+        // Nothing is asked behind another network's sign-in page. The next check looks again; a push three times.
+        if (Notifier.behindSignInPage(applicationContext)) return if (pushType != null && runAttemptCount < 3) Result.retry() else Result.success()
         // A push arrives the moment Seerr acts; give it a moment to finish writing the request or issue.
         if (pushType != null) delay(2_000)
         val event = pushType?.let { PushEvent(it, 0, 0) }
         if (!App.prefs.isConfigured || !App.settings.notifyEnabled) return Result.success()
         // The session is there but can't be read now: nothing to ask the server with. The next check tries again.
         if (App.prefs.session(wait = true) !is com.vknxworks.seerrctrl.data.Secret.Text) return Result.success()
+        // Refused before, and still the same sign-in: opening the app asks once more. Until then a notification says so, once.
+        val mark = App.api.signInMark()
+        if (Refused.get(applicationContext) == mark) { Refused.tell(applicationContext); return Result.success() }
         val me = try { App.api.obj("/auth/me") } catch (e: ApiException) {
+            // Not when somebody signed in anew meanwhile: that one wasn't refused.
+            if (RefusedSignIn.isRefusal(e) && App.api.signInMark() == mark) { Refused.set(applicationContext, mark); Refused.tell(applicationContext) }
             return if (e.code == 401 || e.code == 403 || pushType != null) Result.success() else Result.retry()
         } catch (_: Exception) { return if (pushType != null) Result.success() else Result.retry() }
+        Refused.end(applicationContext)
 
         // The server's public settings (whether TMDB images go through Seerr's cache), when the app itself
         // hasn't loaded them in this process: otherwise notification posters would always come straight from TMDB.
@@ -90,6 +99,20 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         const val KEY_PUSH_TYPE = "push_type"
         /** One check at a time (periodic, push or Check now), so the same news is never posted twice. */
         private val RUN = Mutex()
+    }
+
+    /** The sign-in Seerr refused, by its mark. In a file of its own: "notify_state" is emptied for another account. */
+    object Refused {
+        private fun prefs(context: Context) = context.getSharedPreferences("refused_sign_in", Context.MODE_PRIVATE)
+        fun get(context: Context): String? = prefs(context).getString("mark", null)
+        fun set(context: Context, mark: String) = prefs(context).edit().putString("mark", mark).remove("told").apply()
+        fun tell(context: Context) {
+            if (!prefs(context).getBoolean("told", false) && Notifier.postRefused(context)) prefs(context).edit().putBoolean("told", true).apply()
+        }
+        fun end(context: Context) {
+            if (get(context) != null) prefs(context).edit().clear().apply()
+            Notifier.cancelRefused(context)
+        }
     }
 
     // ---------- state helpers ----------

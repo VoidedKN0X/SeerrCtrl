@@ -212,6 +212,8 @@
     <string name="request_update">Update van een aanvraag</string>
     <string name="unlock_to_see_details">Ontgrendel om details te zien</string>
     <string name="notify_locked_text">Ontgrendel SeerrCtrl om details te zien</string>
+    <string name="notify_refused_title">Er komen geen meldingen meer</string>
+    <string name="notify_refused_text">Seerr weigerde de bewaarde aanmelding. Open SeerrCtrl om je opnieuw aan te melden.</string>
     <string name="poster_size">Postergrootte</string>
     <string name="small">Klein</string>
     <string name="medium">Middel</string>
