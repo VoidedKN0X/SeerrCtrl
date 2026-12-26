@@ -64,7 +64,7 @@
     <string name="theme_black">Reines Schwarz</string>
     <string name="lock_fingerprint_title">SeerrCtrl entsperren</string>
     <string name="lock_fingerprint_subtitle">Bestätige, dass du es bist, um deine Anfragen zu sehen</string>
-    <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden, weil sie deine Anmeldung verschlüsselt. SeerrCtrl meldet dich ab, löscht, was es auf diesem Smartphone speichert, und schaltet die App-Sperre aus. Dein Seerr-Server und deine Anfragen bleiben unberührt. Wenn dein Handy eine Displaysperre hat, bestätigst du zuerst damit.</string>
+    <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden, weil sie deine Anmeldung verschlüsselt. SeerrCtrl meldet dich ab, löscht, was es auf diesem Smartphone speichert, und schaltet die App-Sperre aus. Dein Seerr-Server und deine Anfragen bleiben unberührt, und die Adresse bleibt eingetragen. Wenn dein Handy eine Displaysperre hat, bestätigst du zuerst damit.</string>
     <string name="lock_forgot_confirm">Abmelden und zurücksetzen</string>
     <string name="lock_choose_intro">Mindestens %1$d Ziffern, anders als die PIN deines Smartphones. Wenn du sie vergisst, musst du dich abmelden und erneut anmelden.</string>
     <string name="lock_migrate_intro">PINs brauchen jetzt mindestens %1$d Ziffern, anders als die PIN deines Smartphones. Deine Anmeldung wird damit verschlüsselt, solange die App gesperrt ist.</string>
@@ -1040,7 +1040,7 @@
     <string name="sign_in_again">Neu anmelden</string>
     <string name="sign_in_not_saved">Angemeldet, aber der sichere Speicher des Telefons konnte das nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="notifications_not_changed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
-    <string name="no_answer_check_first">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
+    <string name="no_answer_check_first">Unklar, ob es ausgeführt wurde: keine Antwort. Erst nachsehen.</string>
     <string name="page_answered">Statt Seerr hat eine Webseite geantwortet, das wurde also vermutlich nicht ausgeführt.</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
     <string name="settings_unreadable_body">Was SeerrCtrl auf diesem Telefon gespeichert hat (die Einstellungen, dein Server oder deine Anmeldung), ist beschädigt oder leer. Es wurde nichts geändert. SeerrCtrl wartet, bis es gelesen werden kann oder bis du neu beginnst.</string>

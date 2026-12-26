@@ -2,6 +2,13 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.5 (2026-12-26)
+
+### Fixed
+- **A change after a short pause no longer fails.** When Seerr is reached directly, it ends a connection after a few seconds without use. A request, approval or deletion sent just after that could end in "it isn't known whether this was done", although the server was there and never got it. Changes now get their own connection, and still go out only once.
+- "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+- "Forgot PIN?" says that your server's address stays filled in.
+
 ## v1.20.4 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Seerr server. With a server that takes a change and then closes the connection without an answer, one tap on "Request" in 1.20.3 reached the server six times; in this version once, and SeerrCtrl said that it isn't known whether it was done. When the server sent the request on to another address, or a web page answered instead, SeerrCtrl said so. A build like the released one, updated from 1.20.3 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused; on its own, the lock turned on, off and on again. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with both copies of the settings damaged SeerrCtrl said so and waited; Try again brought everything back once the files could be read, and Start over went on with the standard settings and the same sign-in, the damaged files put aside; both times SeerrCtrl opened again by itself and asked for the PIN. "Forgot PIN?" logged out and removed the lock; the server's address stays filled in. Not tried on a phone: a damaged sign-in, turning the lock off or signing out with full storage, both copies of the lock file damaged, approving from a notification while the settings can't be read, "Forgot PIN?" with something that can't be deleted, secure storage that only doesn't answer for a moment, and the fingerprint with this version.

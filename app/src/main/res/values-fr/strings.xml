@@ -64,7 +64,7 @@
     <string name="theme_black">Noir pur</string>
     <string name="lock_fingerprint_title">Déverrouiller SeerrCtrl</string>
     <string name="lock_fingerprint_subtitle">Confirmez votre identité pour voir vos demandes</string>
-    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré, car il chiffre votre connexion. SeerrCtrl va se déconnecter, supprimer ce qu\'il garde sur ce téléphone et désactiver le verrouillage. Votre serveur Seerr et vos demandes ne sont pas touchés. Si votre téléphone a un verrouillage d\'écran, vous le confirmerez d\'abord avec celui-ci.</string>
+    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré, car il chiffre votre connexion. SeerrCtrl va se déconnecter, supprimer ce qu\'il garde sur ce téléphone et désactiver le verrouillage. Votre serveur Seerr et vos demandes ne sont pas touchés, et son adresse reste remplie. Si votre téléphone a un verrouillage d\'écran, vous le confirmerez d\'abord avec celui-ci.</string>
     <string name="lock_forgot_confirm">Se déconnecter et réinitialiser</string>
     <string name="lock_choose_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, la seule solution est de vous déconnecter et de vous reconnecter.</string>
     <string name="lock_migrate_intro">Les codes PIN doivent maintenant avoir au moins %1$d chiffres, différents du code PIN de votre téléphone. Votre connexion est chiffrée avec lui quand l\'app est verrouillée.</string>
@@ -1040,7 +1040,7 @@
     <string name="sign_in_again">Se reconnecter</string>
     <string name="sign_in_not_saved">Connecté, mais le stockage sécurisé du téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="notifications_not_changed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
-    <string name="no_answer_check_first">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
+    <string name="no_answer_check_first">On ignore si c\'est fait : pas de réponse. Vérifiez d\'abord.</string>
     <string name="page_answered">Une page web a répondu à la place de Seerr : cela n\'a probablement pas été fait.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Ce que SeerrCtrl a enregistré sur ce téléphone (ses réglages, votre serveur ou votre connexion) est endommagé ou vide. Rien n\'a été modifié. SeerrCtrl attend de pouvoir le lire, ou que vous recommenciez.</string>

@@ -73,7 +73,7 @@
     <string name="theme_black">Pure black</string>
     <string name="lock_fingerprint_title">Unlock SeerrCtrl</string>
     <string name="lock_fingerprint_subtitle">Confirm it\'s you to see your requests</string>
-    <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your sign-in. SeerrCtrl will log out, delete what it keeps on this phone and turn the app lock off. Your Seerr server and requests aren\'t touched. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your sign-in. SeerrCtrl will log out, delete what it keeps on this phone and turn the app lock off. Your Seerr server and requests aren\'t touched, and its address stays filled in. If your phone has a screen lock, you\'ll confirm with it first.</string>
     <string name="lock_forgot_confirm">Log out and reset</string>
     <string name="lock_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to log out and sign in again.</string>
     <string name="lock_migrate_intro">PINs now need at least %1$d digits, different from your phone\'s PIN. Your sign-in is encrypted with it while the app is locked.</string>
@@ -1097,7 +1097,7 @@
     <string name="sign_in_again">Sign in again</string>
     <string name="sign_in_not_saved">Signed in, but the phone\'s secure storage couldn\'t save it. Nothing was changed. Try again, or restart the phone first.</string>
     <string name="notifications_not_changed">Couldn\'t change this now. Try again.</string>
-    <string name="no_answer_check_first">The server didn\'t answer, so it isn\'t known whether this was done. Check first before you do it again.</string>
+    <string name="no_answer_check_first">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="page_answered">A web page answered instead of Seerr, so this was probably not done.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">What SeerrCtrl saved on this phone (its settings, your server or your sign-in) is damaged or empty. Nothing was changed. SeerrCtrl waits until it can be read, or until you start over.</string>

@@ -64,7 +64,7 @@
     <string name="theme_black">Puur zwart</string>
     <string name="lock_fingerprint_title">SeerrCtrl ontgrendelen</string>
     <string name="lock_fingerprint_subtitle">Bevestig dat jij het bent om je aanvragen te zien</string>
-    <string name="lock_forgot_body">De pincode kan niet hersteld worden, omdat ze je aanmelding versleutelt. SeerrCtrl meldt zich af, wist wat het op deze telefoon bewaart en zet de app-vergrendeling uit. Aan je Seerr-server en je aanvragen verandert niets. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
+    <string name="lock_forgot_body">De pincode kan niet hersteld worden, omdat ze je aanmelding versleutelt. SeerrCtrl meldt zich af, wist wat het op deze telefoon bewaart en zet de app-vergrendeling uit. Aan je Seerr-server en je aanvragen verandert niets, en het adres blijft ingevuld. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
     <string name="lock_forgot_confirm">Afmelden en opnieuw beginnen</string>
     <string name="lock_choose_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, kun je alleen terug binnen door af te melden en opnieuw aan te melden.</string>
     <string name="lock_migrate_intro">Pincodes hebben nu minstens %1$d cijfers nodig, anders dan de pincode van je telefoon. Je aanmelding wordt ermee versleuteld zolang de app vergrendeld is.</string>
@@ -1040,7 +1040,7 @@
     <string name="sign_in_again">Opnieuw aanmelden</string>
     <string name="sign_in_not_saved">Aangemeld, maar de beveiligde opslag van de telefoon kon dat niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw op.</string>
     <string name="notifications_not_changed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
-    <string name="no_answer_check_first">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
+    <string name="no_answer_check_first">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="page_answered">Er antwoordde een webpagina in plaats van Seerr, dus dit is waarschijnlijk niet gebeurd.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Wat SeerrCtrl op deze telefoon bewaarde (de instellingen, je server of je aanmelding) is beschadigd of leeg. Er is niets gewijzigd. SeerrCtrl wacht tot het gelezen kan worden, of tot je opnieuw begint.</string>

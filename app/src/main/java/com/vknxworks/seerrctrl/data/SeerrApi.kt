@@ -188,7 +188,7 @@ class SeerrApi(private val prefs: Prefs) {
             val once = if (method == "GET" || path.startsWith("/auth/")) null else Once(rb ?: ByteArray(0).toRequestBody())
             val req = Request.Builder().url(url).method(method, once ?: rb).header("Accept", "application/json").build()
             val answer = try {
-                client.newCall(req).execute()
+                (if (once != null) client.forChanges() else client).newCall(req).execute()
             } catch (e: IOException) {
                 if (once?.sent == true) throw NoAnswerException(App.str(R.string.no_answer_check_first))
                 throw e
