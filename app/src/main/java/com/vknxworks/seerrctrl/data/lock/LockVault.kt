@@ -62,6 +62,9 @@ class LockVault(
     private val vaultKey = KeyInMemory()
     private val fingerprintPass = OncePass(PASS_MS, clock)
 
+    /** The fingerprint prompt that turns it on is open. Locking ends that too: its late answer must not count. */
+    private val enrolment = OncePass(ENROL_MS, clock)
+
     /** The vault key is in memory: the app is unlocked. */
     val isOpen: Boolean get() = vaultKey.isSet
 
@@ -255,6 +258,7 @@ class LockVault(
     /** A cipher for the fingerprint prompt that turns fingerprint unlock on. Only while unlocked and right after [allowFingerprint]. */
     fun biometricEnrolCipher(): Cipher? {
         if (!fingerprintPass.take() || !isOpen) return null
+        enrolment.give()
         return runCatching {
             deleteKey(bioAlias)
             val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
@@ -276,6 +280,7 @@ class LockVault(
 
     /** Finishes turning fingerprint unlock on with the cipher the prompt unlocked. */
     fun finishBiometricEnrol(cipher: Cipher): Boolean {
+        if (!enrolment.take()) return false
         return runCatching {
             val ct = vaultKey.use { cipher.doFinal(it) } ?: return false
             check(prefs.edit().putString(K_BIO_WRAPPED, b64(cipher.iv + ct)).commit())
@@ -347,6 +352,7 @@ class LockVault(
     /** Wipes the vault key from memory: the app is locked. */
     fun close() {
         fingerprintPass.drop()
+        enrolment.drop()
         vaultKey.wipe()
     }
 
@@ -365,6 +371,24 @@ class LockVault(
         _bio = false
         // The lock is off now, whatever becomes of its keys: only [LockStillOnException] may say that it is still on.
         runCatching { forgetKeys() }
+    }
+
+    /**
+     * Turns the lock off after its PIN was confirmed. [unseal] first saves without the lock everything it sealed, and
+     * throws when it can't. Refused when the app locked since the PIN was checked: what is still sealed couldn't be opened,
+     * and would be lost with the lock. After any failure the lock is still on, and [sealAgain] runs; what that can't do
+     * while locked belongs to the next unlock.
+     */
+    fun turnOff(sealAgain: () -> Unit = {}, unseal: () -> Unit = {}) {
+        if (!isOpen) throw LockStillOnException()
+        try {
+            unseal()
+            if (!isOpen) throw LockStillOnException()
+            disable()
+        } catch (e: Exception) {
+            runCatching(sealAgain)
+            throw e
+        }
     }
 
     /** The keys of a lock that is off. What can't be done now, or was cut off, is done at the next start. */
@@ -488,6 +512,7 @@ class LockVault(
         private const val BUSY_TOO_LONG_MS = 10L * 60 * 1000
         private const val PIN_EVERY_MS = 72L * 60 * 60 * 1000
         private const val PASS_MS = 30_000L
+        private const val ENROL_MS = 5L * 60 * 1000
 
         private const val K_PIN_SALT = "pin_salt"
         private const val K_PIN_WRAPPED = "pin_wrapped_key"

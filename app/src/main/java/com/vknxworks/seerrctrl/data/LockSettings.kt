@@ -124,6 +124,12 @@ class LockSettings(context: Context) {
         clearLegacy()
     }
 
+    /** The same after the PIN was confirmed: see [LockVault.turnOff]. */
+    fun turnOff(sealAgain: () -> Unit, unseal: () -> Unit) {
+        vault.turnOff(sealAgain, unseal)
+        clearLegacy()
+    }
+
     private fun clearLegacy() {
         prefs.edit()
             .remove(KEY_PIN_LENGTH).remove(KEY_PIN_HASH).remove(KEY_PIN_SALT)

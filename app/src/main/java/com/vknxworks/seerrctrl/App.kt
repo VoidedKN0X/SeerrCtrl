@@ -72,18 +72,9 @@ object App {
 
     /**
      * Turns the app lock off (after the PIN was confirmed): the sign-in goes back to Keystore-only encryption first, then
-     * the lock's key is forgotten. Throws, with the lock still on, when the sign-in can't be saved now.
+     * the lock's key is forgotten. Throws, with the lock still on, when the sign-in can't be saved now or the app locked.
      */
-    fun disableLock() {
-        try {
-            prefs.sealSession(seal = false)
-            lock.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            prefs.sealIfNeeded()
-            throw e
-        }
-    }
+    fun disableLock() = lock.turnOff(sealAgain = prefs::sealIfNeeded) { prefs.sealSession(seal = false) }
 
     /**
      * Notifications on or off. The background checks can only use a session the lock doesn't seal, so that changes first.

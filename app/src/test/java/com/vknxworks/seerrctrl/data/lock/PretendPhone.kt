@@ -16,18 +16,13 @@ import java.util.Collections
 import java.util.Date
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
 
-/** Fingerprint unlock can only be turned on right after the PIN: the lock itself sees to it, whatever a page does. */
-class FingerprintPassTest {
+/** A phone on the PC for a real [LockVault]: its files, its settings and its keys. Call [stop] at the end. */
+class PretendPhone {
     private val dir = File.createTempFile("pass", "").also { it.delete(); it.mkdirs() }
-    private val prefs = InMemory()
-    private var now = 1_000L
+    val prefs: SharedPreferences = InMemory()
+    var now = 1_000L
     private val phone = object : ContextWrapper(null) {
         override fun getApplicationContext(): Context = this
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = prefs
@@ -35,7 +30,7 @@ class FingerprintPassTest {
         override fun getNoBackupFilesDir(): File = dir
     }
 
-    @Before fun phoneKeys() {
+    init {
         keys.clear()
         cleared = 0
         atKey = {}
@@ -44,13 +39,13 @@ class FingerprintPassTest {
         TwicePrefs::class.java.getDeclaredField("open").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
     }
 
-    @After fun clean() {
+    fun stop() {
         Security.removeProvider("AndroidKeyStore")
         dir.deleteRecursively()
     }
 
     /** A lock with [PIN], as after a start: closed. */
-    private fun lock(): LockVault {
+    fun lock(): LockVault {
         keys[KEY] = SecretKeySpec(ByteArray(32) { 3 }, "HmacSHA256")
         val hardware = object : HardwareKeys {
             override fun find(name: String): SecretKey? { atKey(); return keys[name] }
@@ -69,76 +64,11 @@ class FingerprintPassTest {
         return vault
     }
 
-    /** Whether the lock went on to make a fingerprint key: it clears the old one away first. The key itself can't be made on a PC. */
-    private fun LockVault.goesOn(): Boolean {
+    /** Whether [vault] goes on to make a fingerprint key: it clears the old one away first. The key itself can't be made on a PC. */
+    fun makesFingerprintKey(vault: LockVault): Boolean {
         val before = cleared
-        biometricEnrolCipher()
+        vault.biometricEnrolCipher()
         return cleared > before
-    }
-
-    @Test fun onlyRightAfterThePinAndOnce() {
-        val vault = lock()
-        assertFalse("locked", vault.goesOn())
-        assertEquals(LockVault.PinResult.Ok, vault.unlockWithPin(PIN))
-        assertFalse("open, but the PIN was only for unlocking", vault.goesOn())
-        assertEquals(LockVault.PinResult.Ok, vault.allowFingerprint(PIN))
-        assertTrue(vault.goesOn())
-        assertFalse("a second time", vault.goesOn())
-    }
-
-    @Test fun aWrongPinAllowsNothingAndCounts() {
-        val vault = lock()
-        vault.unlockWithPin(PIN)
-        vault.allowFingerprint(PIN)
-        assertEquals(LockVault.PinResult.Wrong, vault.allowFingerprint("135791"))
-        assertFalse("the one before is void too", vault.goesOn())
-        assertEquals(1, prefs.getInt("pin_failed", 0))
-        assertTrue("the app stays open", vault.isOpen)
-    }
-
-    @Test fun lockingEndsIt() {
-        val vault = lock()
-        vault.unlockWithPin(PIN)
-        vault.allowFingerprint(PIN)
-        vault.close()
-        assertFalse(vault.goesOn())
-        vault.unlockWithPin(PIN)
-        assertFalse("not after unlocking again either", vault.goesOn())
-    }
-
-    /** The app locks while the PIN is being checked once more: the right PIN then doesn't open it behind the lock page. */
-    @Test fun lockedDuringTheCheckStaysLocked() {
-        val vault = lock()
-        vault.unlockWithPin(PIN)
-        atKey = { atKey = {}; vault.close() }
-        assertEquals(LockVault.PinResult.Ok, vault.allowFingerprint(PIN))
-        assertFalse(vault.isOpen)
-        assertFalse(vault.goesOn())
-        assertEquals("opening a closed one goes as ever", LockVault.PinResult.Ok, vault.unlockWithPin(PIN))
-        assertTrue(vault.isOpen)
-        assertFalse(vault.goesOn())
-    }
-
-    @Test fun afterHalfAMinuteThePinIsAskedAgain() {
-        val vault = lock()
-        vault.unlockWithPin(PIN)
-        vault.allowFingerprint(PIN)
-        now += 30_001
-        assertFalse(vault.goesOn())
-    }
-
-    @Test fun aPassEndsByItself() {
-        val pass = OncePass(30_000L) { now }
-        assertFalse(pass.take())
-        pass.give(); now += 30_000
-        assertTrue(pass.take())
-        assertFalse(pass.take())
-        pass.give(); now += 30_001
-        assertFalse("too late", pass.take())
-        pass.give(); now -= 1
-        assertFalse("a clock that went back", pass.take())
-        pass.give(); pass.drop()
-        assertFalse(pass.take())
     }
 
     class Store : KeyStoreSpi() {
@@ -188,11 +118,11 @@ class FingerprintPassTest {
         override fun unregisterOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
     }
 
-    private companion object {
+    companion object {
         const val PIN = "258036"
-        const val KEY = "test_lock_pepper_0123456789ab"
-        val keys: MutableMap<String, SecretKey> = java.util.concurrent.ConcurrentHashMap()
-        @Volatile var cleared = 0
+        private const val KEY = "test_lock_pepper_0123456789ab"
+        private val keys: MutableMap<String, SecretKey> = java.util.concurrent.ConcurrentHashMap()
+        @Volatile private var cleared = 0
         @Volatile var atKey: () -> Unit = {}
     }
 }
