@@ -4,6 +4,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.5 (2026-12-26)
 
+Checked before this release was published, with a made-up Seerr server. On a Samsung Galaxy S9 with a build like the released one: updated from 1.20.4 with the app lock on, the PIN and the sign-in were kept and a wrong PIN was refused; a request after a short pause, at a server that closes unused connections (1.20.4: it never arrived; now: it arrived once), and one without an answer (sent once, with the new message); on the PIN pages a wrong and a too easy PIN, Cancel, Back while the PIN was checked and saved, a new PIN, and the keys staying in their place; the lock off and on again with a restart after each, "Forgot PIN?" (the server's address stays filled in), and the five main pages. On an Android emulator, with its pretend fingerprint reader: turning on fingerprint unlock (the PIN first), opening with the finger, a finger that isn't known, Cancel, the app locking while Android's question is open, another finger added on the phone (the PIN is needed again), "Forgot PIN?" with a phone screen lock, approving and declining a request after a short pause, and the PIN pages in German, French and Dutch, with large text and sideways. Not tried: a real Seerr server, a real finger, and locking in the very moment a PIN is checked (that part was checked with unit tests).
+
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
