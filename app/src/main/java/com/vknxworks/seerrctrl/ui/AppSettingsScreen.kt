@@ -108,21 +108,7 @@ fun AppSettingsScreen() {
                         stringResource(if (bioAvailable || lock.biometricEnabled) R.string.lock_fingerprint_settings_subtitle else R.string.lock_fingerprint_unavailable),
                         lock.biometricEnabled, enabled = bioAvailable || lock.biometricEnabled,
                     ) { on ->
-                        val act = ctx.lockActivity() as? FragmentActivity
-                        if (on && act != null) {
-                            val cipher = lock.vault.biometricEnrolCipher()
-                            if (cipher == null) scope.launch { snack.showSnackbar(ctx.getString(R.string.lock_fingerprint_setup_failed)) }
-                            else try {
-                                showBiometricPrompt(act, ctx.getString(R.string.lock_fingerprint_enable_title), cipher, subtitle = ctx.getString(R.string.lock_fingerprint_enable_subtitle)) { c ->
-                                    if (!lock.vault.finishBiometricEnrol(c)) scope.launch { snack.showSnackbar(ctx.getString(R.string.lock_fingerprint_setup_failed)) }
-                                }
-                            } catch (_: Exception) {
-                                // The phone refused to show the prompt (for example while the app is leaving the screen).
-                                scope.launch { snack.showSnackbar(ctx.getString(R.string.lock_fingerprint_setup_failed)) }
-                            }
-                        } else if (!on) {
-                            lock.vault.disableBiometric()
-                        }
+                        if (on) PinRequests.request = PinRequest.FINGERPRINT else lock.vault.disableBiometric()
                     }
                     ChoiceItem(
                         Icons.Outlined.Timer, stringResource(R.string.lock_again), LockAgain.entries.map { stringResource(it.label) },

@@ -28,7 +28,8 @@ import javax.crypto.spec.GCMParameterSpec
  *     PIN somewhere else. Not in the separate security chip (StrongBox) any more: on some phones the keys
  *     in there stop working after a phone update, and the PIN with them.
  *   - with a Keystore key that only works right after a **strong biometric** match (fingerprint), and
- *     stops working when a new fingerprint is added.
+ *     stops working when a new fingerprint is added. Turning it on asks for the PIN first: an app left open must not
+ *     let somebody else's finger in for good.
  * - Wrong PINs lock the screen for 30 seconds after 5 tries, doubling up to 15 minutes. The counter
  *   survives restarts and the wait can't be skipped by changing the clock.
  * - The PIN is needed instead of the fingerprint after the phone restarts, and at least every 72 hours. Only when
@@ -37,7 +38,12 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Nothing here ever stores the PIN itself.
  */
-class LockVault(context: Context, private val aliasPrefix: String) {
+class LockVault(
+    context: Context,
+    private val aliasPrefix: String,
+    /** Goes on in standby, and changing the date or time doesn't touch it. */
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
+) {
     private val appContext = context.applicationContext
     private val prefs = TwicePrefs.lock(appContext, "app_lock_vault", K_PIN_WRAPPED)
     private val random = SecureRandom()
@@ -54,6 +60,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     val pinLength: Int get() = prefs.getInt(K_PIN_LENGTH, 0)
 
     private val vaultKey = KeyInMemory()
+    private val fingerprintPass = OncePass(PASS_MS, clock)
 
     /** The vault key is in memory: the app is unlocked. */
     val isOpen: Boolean get() = vaultKey.isSet
@@ -105,12 +112,15 @@ class LockVault(context: Context, private val aliasPrefix: String) {
      * the PIN wasn't tried and nothing is counted.
      */
     fun unlockWithPin(pin: String): PinResult {
+        fingerprintPass.drop()
         if (lockoutRemaining() > 0) return PinResult.LockedOut
+        val wasOpen = isOpen
         val fails = failedAttempts + 1
         return when (val opened = pinKeeper.open(pin) { failedAttempts = fails }) {
             is PinSeal.Opened.Ok -> {
                 failedAttempts = 0
-                vaultKey.set(opened.key)
+                // Open already and only asked again: the key is there. If the app locked meanwhile, it stays locked.
+                if (!wasOpen) vaultKey.set(opened.key)
                 prefs.opened()
                 markPinUsed()
                 // A key from before, maybe in the security chip: move to a new one while this one still works.
@@ -130,6 +140,9 @@ class LockVault(context: Context, private val aliasPrefix: String) {
             PinSeal.Opened.NotTried -> PinResult.NotTried
         }
     }
+
+    /** The same check with the same count, before fingerprint unlock is turned on: once right, [biometricEnrolCipher] works once. */
+    fun allowFingerprint(pin: String): PinResult = unlockWithPin(pin).also { if (it == PinResult.Ok && isOpen) fingerprintPass.give() }
 
     enum class PinResult {
         Ok, Wrong, LockedOut,
@@ -190,7 +203,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
 
     /** "Busy" since at least ten minutes, or since before the phone restarted: it isn't going to pass by itself. */
     private fun busyForLong(): Boolean {
-        val now = SystemClock.elapsedRealtime()
+        val now = clock()
         val since = prefs.getLong(K_PEPPER_BUSY_AT, -1L)
         if (since < 0) {
             prefs.edit().putLong(K_PEPPER_BUSY_AT, now).putInt(K_PEPPER_BUSY_BOOT, bootCount()).commit()
@@ -231,17 +244,17 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     /** Whether the fingerprint may be used now, or the PIN is needed (after a restart or 72 hours). */
     fun pinRequired(): Boolean {
         val at = prefs.getLong(K_PIN_AT, -1L)
-        val now = SystemClock.elapsedRealtime()
+        val now = clock()
         return at < 0 || prefs.getInt(K_PIN_BOOT, -2) != bootCount() || now < at || now - at > PIN_EVERY_MS
     }
 
     private fun markPinUsed() {
-        prefs.edit().putLong(K_PIN_AT, SystemClock.elapsedRealtime()).putInt(K_PIN_BOOT, bootCount()).apply()
+        prefs.edit().putLong(K_PIN_AT, clock()).putInt(K_PIN_BOOT, bootCount()).apply()
     }
 
-    /** A cipher for the fingerprint prompt that turns fingerprint unlock on. Only while unlocked. */
+    /** A cipher for the fingerprint prompt that turns fingerprint unlock on. Only while unlocked and right after [allowFingerprint]. */
     fun biometricEnrolCipher(): Cipher? {
-        if (!isOpen) return null
+        if (!fingerprintPass.take() || !isOpen) return null
         return runCatching {
             deleteKey(bioAlias)
             val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
@@ -332,7 +345,10 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     // ---------------------------------------------------------------- vault
 
     /** Wipes the vault key from memory: the app is locked. */
-    fun close() = vaultKey.wipe()
+    fun close() {
+        fingerprintPass.drop()
+        vaultKey.wipe()
+    }
 
     /**
      * Turns the lock off and forgets every key. Decrypt what you need with [open] first, and save it. Throws when "off"
@@ -389,7 +405,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     private fun startLockout(durationMs: Long) {
         prefs.edit()
             .putLong(K_LOCKOUT_REMAINING, durationMs)
-            .putLong(K_LOCKOUT_BASE, SystemClock.elapsedRealtime())
+            .putLong(K_LOCKOUT_BASE, clock())
             .putInt(K_LOCKOUT_BOOT, bootCount())
             .commit()
     }
@@ -402,7 +418,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
     fun lockoutRemaining(): Long {
         val remaining = prefs.getLong(K_LOCKOUT_REMAINING, 0L)
         if (remaining <= 0L) return 0L
-        val now = SystemClock.elapsedRealtime()
+        val now = clock()
         val base = prefs.getLong(K_LOCKOUT_BASE, now)
         val rebooted = prefs.getInt(K_LOCKOUT_BOOT, -1) != bootCount() || now < base
         val left = if (rebooted) remaining else (remaining - (now - base)).coerceAtLeast(0L)
@@ -471,6 +487,7 @@ class LockVault(context: Context, private val aliasPrefix: String) {
         private const val MAX_TRIES = 5
         private const val BUSY_TOO_LONG_MS = 10L * 60 * 1000
         private const val PIN_EVERY_MS = 72L * 60 * 60 * 1000
+        private const val PASS_MS = 30_000L
 
         private const val K_PIN_SALT = "pin_salt"
         private const val K_PIN_WRAPPED = "pin_wrapped_key"
@@ -493,3 +510,17 @@ class LockVault(context: Context, private val aliasPrefix: String) {
 
 /** "Off" couldn't be saved: the lock is still on, and works as before. */
 class LockStillOnException : java.io.IOException("The lock couldn't be turned off")
+
+/** Good for one time, and only for [lastsMs] by the clock [now], which has to go on in standby and never back. */
+internal class OncePass(private val lastsMs: Long, private val now: () -> Long) {
+    private var givenAt: Long? = null
+
+    @Synchronized fun give() { givenAt = now() }
+    @Synchronized fun drop() { givenAt = null }
+
+    @Synchronized fun take(): Boolean {
+        val at = givenAt ?: return false
+        givenAt = null
+        return now() - at in 0..lastsMs
+    }
+}

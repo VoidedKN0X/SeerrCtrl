@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.content.Context
+import android.widget.Toast
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
 import android.os.SystemClock
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
@@ -493,6 +495,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
         return
     }
     val context = LocalContext.current
+    val texts = LocalResources.current
     // The lock can be drawn in its own window (a dialog), whose context wraps the activity.
     val activity = remember(context) { context.lockActivity() as? FragmentActivity }
     val haptics = LocalHapticFeedback.current
@@ -513,10 +516,10 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
         if (cipher == null) {
             // Useless since a fingerprint was added (the PIN then turns fingerprint unlock off), or the PIN is due.
             if (vm.keyLost) vm.fingerprintRefused()
-            else if (vault.fingerprintsChanged) bioMessage = context.getString(R.string.lock_fingerprint_changed)
+            else if (vault.fingerprintsChanged) bioMessage = texts.getString(R.string.lock_fingerprint_changed)
         } else if (activity != null) {
             runCatching {
-                showBiometricPrompt(activity, context.getString(R.string.lock_fingerprint_title), cipher, subtitle = context.getString(R.string.lock_fingerprint_subtitle), onError = { bioMessage = it }) { c ->
+                showBiometricPrompt(activity, texts.getString(R.string.lock_fingerprint_title), cipher, subtitle = texts.getString(R.string.lock_fingerprint_subtitle), onError = { bioMessage = it }) { c ->
                     vm.unlockWithBiometric(c)
                 }
             }
@@ -591,6 +594,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
         onBackspace = { pin = pin.dropLast(1) },
         onConfirm = { if (pin.length >= minEntry) vm.submitPin(pin, wrong) },
         showConfirm = pin.length >= minEntry && pin.length != savedLength,
+        confirmRoom = savedLength != minEntry,
         minDots = maxOf(minEntry, if (vm.settings.legacyPin) savedLength else PIN_MIN),
         onFingerprint = if (canBio) askBiometric else null,
         bottom = {
@@ -681,6 +685,8 @@ private fun LostKeyScreen(
 @Composable
 fun PinRequestScreen(request: PinRequest) {
     val vault = App.lock.vault
+    val context = LocalContext.current
+    val texts = LocalResources.current
     val done = { PinRequests.request = null }
     when (request) {
         PinRequest.ENABLE -> PinSetupScreen(
@@ -710,6 +716,28 @@ fun PinRequestScreen(request: PinRequest) {
             verifyOnly = true,
             cancellable = true,
             onDone = { withContext(Dispatchers.Default) { App.disableLock() }; done() },
+            onCancel = done,
+        )
+        // With the PIN first: an app left open must not let somebody else's finger in for good.
+        PinRequest.FINGERPRINT -> PinSetupScreen(
+            vault = vault,
+            title = stringResource(R.string.lock_fingerprint_enable_title),
+            intro = "",
+            verifyCurrent = true,
+            verifyOnly = true,
+            cancellable = true,
+            checkPin = vault::allowFingerprint,
+            failed = R.string.lock_fingerprint_setup_failed,
+            onDone = {
+                // A fresh key each time, bound to the fingerprints the phone knows now.
+                val cipher = checkNotNull(withContext(Dispatchers.Default) { vault.biometricEnrolCipher() })
+                val failed = { Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show() }
+                showBiometricPrompt(
+                    checkNotNull(context.lockActivity() as? FragmentActivity), texts.getString(R.string.lock_fingerprint_enable_title), cipher,
+                    subtitle = texts.getString(R.string.lock_fingerprint_enable_subtitle),
+                ) { if (!vault.finishBiometricEnrol(it)) failed() }
+                done()
+            },
             onCancel = done,
         )
     }
