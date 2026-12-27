@@ -1046,6 +1046,7 @@
     <string name="notifications_not_changed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
     <string name="no_answer_check_first">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="page_answered">Er antwoordde een webpagina in plaats van Seerr, dus dit is waarschijnlijk niet gebeurd.</string>
+    <string name="answer_unreadable">Het antwoord van de server kon niet gelezen worden</string>
     <string name="library_list_unreadable">Kan de bibliotheken niet lezen</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Wat SeerrCtrl op deze telefoon bewaarde (de instellingen, je server of je aanmelding) is beschadigd of leeg. Er is niets gewijzigd. SeerrCtrl wacht tot het gelezen kan worden, of tot je opnieuw begint.</string>

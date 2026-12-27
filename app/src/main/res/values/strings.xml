@@ -1103,6 +1103,7 @@
     <string name="notifications_not_changed">Couldn\'t change this now. Try again.</string>
     <string name="no_answer_check_first">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="page_answered">A web page answered instead of Seerr, so this was probably not done.</string>
+    <string name="answer_unreadable">The server\'s answer couldn\'t be read</string>
     <string name="library_list_unreadable">Couldn\'t read the libraries</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">What SeerrCtrl saved on this phone (its settings, your server or your sign-in) is damaged or empty. Nothing was changed. SeerrCtrl waits until it can be read, or until you start over.</string>

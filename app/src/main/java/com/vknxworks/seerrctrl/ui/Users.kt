@@ -81,6 +81,7 @@ import com.vknxworks.seerrctrl.data.bool
 import com.vknxworks.seerrctrl.data.int
 import com.vknxworks.seerrctrl.data.jsonOf
 import com.vknxworks.seerrctrl.data.long
+import com.vknxworks.seerrctrl.data.longOrNull
 import com.vknxworks.seerrctrl.data.obj
 import com.vknxworks.seerrctrl.data.objects
 import com.vknxworks.seerrctrl.data.objs
@@ -271,7 +272,7 @@ fun UsersScreen() {
         try {
             if (query.isNotBlank()) delay(300)
             val j = App.api.obj("/user", mapOf("take" to 25, "skip" to users.size, "sort" to sort, "q" to query.ifBlank { null }))
-            j.objs("results").forEach { permissionsOf[it.int("id")] = it.long("permissions") }
+            j.objs("results").forEach { u -> u.longOrNull("permissions")?.let { permissionsOf[u.int("id")] = it } }
             users.addAll(j.objs("results").filter { u -> users.none { it.int("id") == u.int("id") } })
             total = j.obj("pageInfo").int("results", users.size)
         } catch (e: Exception) { act.say(e.message ?: App.str(R.string.couldn_t_load_users)) }
@@ -754,7 +755,7 @@ private fun NotificationSettings(id: Int) {
 @Composable
 private fun PermissionSettings(id: Int, readOnly: Boolean) {
     val act = rememberActions()
-    val load = rememberLoad(id, "perm") { App.api.obj("/user/$id/settings/permissions").long("permissions") }
+    val load = rememberLoad(id, "perm") { App.api.obj("/user/$id/settings/permissions").longOrNull("permissions") ?: error(App.str(R.string.answer_unreadable)) }
     Loaded(load) { initial ->
         var perms by remember(initial) { mutableLongStateOf(initial) }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {

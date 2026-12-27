@@ -88,6 +88,7 @@ import com.vknxworks.seerrctrl.data.int
 import com.vknxworks.seerrctrl.data.intOrNull
 import com.vknxworks.seerrctrl.data.jsonOf
 import com.vknxworks.seerrctrl.data.long
+import com.vknxworks.seerrctrl.data.longOrNull
 import com.vknxworks.seerrctrl.data.obj
 import com.vknxworks.seerrctrl.data.objects
 import com.vknxworks.seerrctrl.data.objs
@@ -280,7 +281,10 @@ private fun SettingsForm(
 private fun UsersSettings() {
     val nav = LocalNav.current
     val act = rememberActions()
-    val load = rememberLoad("main-users") { App.api.obj("/settings/main") }
+    val load = rememberLoad("main-users") {
+        // Both are saved whole: unknown may not become "no permissions" or "no limit".
+        App.api.obj("/settings/main").also { if (it.longOrNull("defaultPermissions") == null || it.obj("defaultQuotas") == null) error(App.str(R.string.answer_unreadable)) }
+    }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { main ->
             val subset = remember(main) {
@@ -870,7 +874,9 @@ private fun LogsScreen() {
     var reload by remember { mutableIntStateOf(0) }
     val load = rememberLoad(level, search, take, reload) {
         if (search.isNotEmpty()) delay(350)
-        App.api.arr("/settings/logs", mapOf("take" to take, "skip" to 0, "filter" to level, "search" to search.ifBlank { null })).objects()
+        val answer = App.api.get("/settings/logs", mapOf("take" to take, "skip" to 0, "filter" to level, "search" to search.ifBlank { null }))
+        // Older servers answer with the list, newer ones with a page of it.
+        (answer as? JSONArray)?.objects() ?: (answer as? JSONObject).objs("results")
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.logs), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
         Column(Modifier.padding(pad)) {

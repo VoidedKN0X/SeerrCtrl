@@ -61,4 +61,15 @@ class JsonTest {
         assertEquals("Dune", o.str("title"))
         assertEquals(5, o.obj("mediaInfo").int("status"))
     }
+
+    @Test fun `an answer without what was asked for isn't nothing`() {
+        for (no in listOf("", "  ", "null", "<html></html>", "\"text\"")) assertFalse(no, isAnswer(jsonIn(no)))
+        for (yes in listOf("{}", "[]", "[1]", "3")) assertTrue(yes, isAnswer(jsonIn(yes)))
+    }
+
+    @Test fun `an unknown number stays unknown`() {
+        assertEquals(438631L, o.longOrNull("id"))
+        assertEquals(0L, JSONObject("""{"permissions":0}""").longOrNull("permissions"))
+        for (no in listOf("missing", "none", "title", "ok")) assertNull(no, o.longOrNull(no))
+    }
 }

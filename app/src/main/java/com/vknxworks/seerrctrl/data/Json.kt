@@ -28,6 +28,9 @@ fun JSONObject?.intOrNull(key: String): Int? =
 fun JSONObject?.long(key: String, def: Long = 0): Long =
     if (this == null || !has(key) || isNull(key)) def else optLong(key, def)
 
+/** The number, or null when it isn't there: for what is saved again, where "unknown" may not become 0. */
+fun JSONObject?.longOrNull(key: String): Long? = this?.opt(key)?.let { (it as? Number)?.toLong() }
+
 fun JSONObject?.dbl(key: String): Double? =
     if (this == null || !has(key) || isNull(key)) null else optDouble(key).takeUnless { it.isNaN() }
 
@@ -128,3 +131,13 @@ fun humanize(key: String): String {
     }
     return fixed.replaceFirstChar { it.uppercase() }
 }
+
+/** The JSON in an answer; null when it is empty, the text itself when it isn't JSON. */
+internal fun jsonIn(text: String): Any? {
+    val t = text.trim()
+    if (t.isEmpty()) return null
+    return try { org.json.JSONTokener(t).nextValue() } catch (_: Exception) { t }
+}
+
+/** Whether what was asked for can be in [answer]: not in nothing, "null" or a page of something in between. */
+internal fun isAnswer(answer: Any?): Boolean = answer != null && answer != JSONObject.NULL && answer !is String

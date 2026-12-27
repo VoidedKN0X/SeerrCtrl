@@ -236,7 +236,13 @@ fun PushSetupScreen() {
                             // Read the current webhook settings first, so the confirmation can say what gets replaced.
                             checking = true
                             scope.launch {
-                                confirm = try { App.api.obj("/settings/notifications/webhook") } catch (_: Exception) { JSONObject() }
+                                // Without them nothing is replaced: it wouldn't be known what.
+                                confirm = try {
+                                    App.api.obj("/settings/notifications/webhook").also { if (it.obj("options") == null) error(App.str(R.string.answer_unreadable)) }
+                                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                                    act.say(e.message ?: App.str(R.string.something_went_wrong))
+                                    null
+                                }
                                 checking = false
                             }
                         },

@@ -131,6 +131,9 @@ fun SetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 error = App.str(R.string.this_server_hasn_t_been_set_up_yet)
             } else server = pub
             null
+        } catch (_: com.vknxworks.seerrctrl.data.UnreadAnswerException) {
+            error = App.str(R.string.that_doesn_t_look_like_a_seerr)
+            null
         } catch (e: Exception) { e }
     }
 

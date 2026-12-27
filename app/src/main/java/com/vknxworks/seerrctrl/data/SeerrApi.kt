@@ -16,7 +16,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import com.vknxworks.seerrctrl.App
@@ -34,6 +33,9 @@ class ApiException(
 
 /** A change went out, but no answer came: it may have been carried out. */
 class NoAnswerException(message: String) : IOException(message)
+
+/** Seerr said yes, but what was asked for isn't in the answer: that isn't "no permissions" or "no settings", which would then be saved like that. */
+class UnreadAnswerException(message: String) : IOException(message)
 
 /**
  * Thin client for Seerr's /api/v1. Responses come back as org.json values so the app keeps working
@@ -175,9 +177,14 @@ class SeerrApi(private val prefs: Prefs) {
 
     // ---------- requests ----------
 
-    suspend fun get(path: String, query: Map<String, Any?> = emptyMap()): Any? = call("GET", path, query, null)
-    suspend fun obj(path: String, query: Map<String, Any?> = emptyMap()): JSONObject = get(path, query) as? JSONObject ?: JSONObject()
-    suspend fun arr(path: String, query: Map<String, Any?> = emptyMap()): JSONArray = get(path, query) as? JSONArray ?: JSONArray()
+    suspend fun get(path: String, query: Map<String, Any?> = emptyMap()): Any? = call("GET", path, query, null).also {
+        // ("Reset" of the sliders is a GET too, and answers with nothing.)
+        if (!isAnswer(it) && path != "/settings/discover/reset") throw unread()
+    }
+    suspend fun obj(path: String, query: Map<String, Any?> = emptyMap()): JSONObject = get(path, query) as? JSONObject ?: throw unread()
+    suspend fun arr(path: String, query: Map<String, Any?> = emptyMap()): JSONArray = get(path, query) as? JSONArray ?: throw unread()
+    private fun unread() = UnreadAnswerException(App.str(R.string.answer_unreadable))
+
     suspend fun post(path: String, body: Any? = JSONObject()): Any? = call("POST", path, emptyMap(), body)
     suspend fun put(path: String, body: Any? = JSONObject()): Any? = call("PUT", path, emptyMap(), body)
     suspend fun delete(path: String, body: Any? = null, query: Map<String, Any?> = emptyMap()): Any? = call("DELETE", path, query, body)
@@ -260,11 +267,7 @@ class SeerrApi(private val prefs: Prefs) {
         plainClient.newBuilder().readTimeout(30, TimeUnit.SECONDS).build()
     }
 
-    private fun parse(text: String): Any? {
-        val t = text.trim()
-        if (t.isEmpty()) return null
-        return try { JSONTokener(t).nextValue() } catch (_: Exception) { t }
-    }
+    private fun parse(text: String): Any? = jsonIn(text)
 
     private val asked = AskedLately()
 

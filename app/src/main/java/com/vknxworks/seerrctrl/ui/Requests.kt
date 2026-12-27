@@ -47,7 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -61,8 +61,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,6 +118,8 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
     if (userId == null) ScrollToTopOnReselect(MainTab.REQUESTS, list)
     val scope = rememberCoroutineScope()
     val swipeActs = rememberActions()
+    // Swiped, and not refused since: a second swipe would send it again.
+    val decided = remember { mutableStateListOf<Int>() }
     // Picking several pending requests to approve or decline together (managers only).
     val manager = App.session.can(Perm.MANAGE_REQUESTS)
     var selecting by remember { mutableStateOf(false) }
@@ -216,7 +220,7 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                         }
                     } else {
                         SwipeToDecide(
-                            r, swipeActs,
+                            r, swipeActs, decided,
                             onDecided = { approved ->
                                 // Drop it straight away from the pending list; elsewhere refresh to show the new status.
                                 if (filter == "pending") { items.remove(r); total = (total - 1).coerceAtLeast(0); onChanged() }
@@ -492,6 +496,7 @@ fun RequestMiniCard(r: JSONObject) {
 fun SwipeToDecide(
     r: JSONObject,
     act: Actions,
+    decided: MutableList<Int>,
     onDecided: (Boolean) -> Unit,
     onFailed: () -> Unit,
     content: @Composable () -> Unit,
@@ -499,24 +504,25 @@ fun SwipeToDecide(
     val canSwipe = App.session.can(Perm.MANAGE_REQUESTS) && RequestStatus.of(r.int("status")) == RequestStatus.Pending
     if (!canSwipe) { content(); return }
     val haptics = LocalHapticFeedback.current
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { v ->
-            val approve = when (v) {
-                SwipeToDismissBoxValue.StartToEnd -> true
-                SwipeToDismissBoxValue.EndToStart -> false
-                else -> return@rememberSwipeToDismissBoxState false
-            }
+    val id = r.int("id")
+    val state = remember(r) { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled) { it * 0.35f } }
+    val decide by rememberUpdatedState { approve: Boolean ->
+        if (id !in decided) {
+            decided.add(id)
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             act.run(if (approve) App.str(R.string.approved) else App.str(R.string.declined), onOk = { onDecided(approve) }) {
-                try { App.api.post("/request/${r.int("id")}/${if (approve) "approve" else "decline"}") }
-                catch (e: Exception) { onFailed(); throw e }
+                try { App.api.post("/request/$id/${if (approve) "approve" else "decline"}") }
+                catch (e: Exception) { decided.remove(id); state.reset(); onFailed(); throw e }
             }
-            true
-        },
-        positionalThreshold = { it * 0.35f },
-    )
+        }
+    }
+    // Only once the finger is lifted and the card has gone to a side: before that it can still be taken back.
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledValue }.collect { if (it != SwipeToDismissBoxValue.Settled) decide(it == SwipeToDismissBoxValue.StartToEnd) }
+    }
     SwipeToDismissBox(
         state = state,
+        gesturesEnabled = id !in decided,
         backgroundContent = {
             val dir = state.dismissDirection
             val approve = dir == SwipeToDismissBoxValue.StartToEnd
