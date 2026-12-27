@@ -262,7 +262,7 @@ private fun SettingsForm(
                         onClick = {
                             act.run(App.str(R.string.saved), onOk = { state.saved(); try { App.session.refresh() } catch (_: Exception) {} }) {
                                 // Seerr refuses its own API key in the general settings ("read-only"), and keeps what isn't sent.
-                                val body = if (regen) state.obj.without(usersKeys + listOf("apiKey", "mediaServerType", "defaultPermissions", "defaultQuotas")) else state.obj
+                                val body = if (regen) state.obj.without(spec.hide + hideKeys + "apiKey") else state.obj
                                 if (method == "PUT") App.api.put(path, body) else App.api.post(path, body)
                             }
                         },
@@ -552,8 +552,8 @@ private fun ServiceEditor(kind: String, id: Int?) {
                     Button(enabled = !act.busy && (state.dirty || id == null), onClick = {
                         act.run(App.str(R.string.saved), onOk = { closeScreen() }) {
                             // The number is in the address; in the body Seerr refuses it ("read-only").
-                                val body = state.obj.without(listOf("id"))
-                                if (id == null) App.api.post("/settings/$kind", body) else App.api.put("/settings/$kind/$id", body)
+                            val body = state.obj.without(listOf("id"))
+                            if (id == null) App.api.post("/settings/$kind", body) else App.api.put("/settings/$kind/$id", body)
                         }
                     }) { Text(stringResource(R.string.save)) }
                 }
