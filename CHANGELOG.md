@@ -7,6 +7,9 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 CHECKED_LINE
 
 ### Fixed
+- **Opening the page of your media server no longer switches its libraries off.** Up to Seerr 3.4, asking for the list of libraries switches off every library that isn't named, and SeerrCtrl asked for it each time that page opened. If libraries are missing in Seerr, look there whether they are still on. Now the list is only read, a switch changes one library, and "Sync libraries" keeps those that are on. When the list can't be read, the page says so and nothing is sent.
+- "Save connection" no longer puts the libraries back to how they were when the page opened.
+- **The general settings, the settings for users, your media server's connection and the Radarr and Sonarr servers are saved without the fields that Seerr refuses.** By reading Seerr's code, those forms were refused as "read-only". Found by reading the code.
 - **When Seerr refuses something you do under "Manage", the reason is shown on that sheet.** Before, it appeared behind it and couldn't be seen.
 - "Marked as available", "User deleted" and the like are shown again after the sheet or page closed. They went away together with it. Found by reading the code.
 - **Permissions for several users start from what they have now.** Before, everything was unticked, so ticking one permission took all their others away. When their permissions differ, SeerrCtrl says so and only saves after you tick that yours replace them.

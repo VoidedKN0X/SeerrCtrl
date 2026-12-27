@@ -1046,6 +1046,7 @@
     <string name="notifications_not_changed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
     <string name="no_answer_check_first">Unklar, ob es ausgeführt wurde: keine Antwort. Erst nachsehen.</string>
     <string name="page_answered">Statt Seerr hat eine Webseite geantwortet, das wurde also vermutlich nicht ausgeführt.</string>
+    <string name="library_list_unreadable">Die Bibliotheken konnten nicht gelesen werden</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
     <string name="settings_unreadable_body">Was SeerrCtrl auf diesem Telefon gespeichert hat (die Einstellungen, dein Server oder deine Anmeldung), ist beschädigt oder leer. Es wurde nichts geändert. SeerrCtrl wartet, bis es gelesen werden kann oder bis du neu beginnst.</string>
     <string name="settings_unreadable_try_again">Erneut versuchen</string>

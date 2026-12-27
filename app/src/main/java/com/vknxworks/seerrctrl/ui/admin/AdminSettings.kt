@@ -79,6 +79,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vknxworks.seerrctrl.App
+import com.vknxworks.seerrctrl.data.ApiException
+import com.vknxworks.seerrctrl.data.MediaLibraries
 import com.vknxworks.seerrctrl.data.MediaServer
 import com.vknxworks.seerrctrl.data.bool
 import com.vknxworks.seerrctrl.data.humanBytes
@@ -91,6 +93,7 @@ import com.vknxworks.seerrctrl.data.objects
 import com.vknxworks.seerrctrl.data.objs
 import com.vknxworks.seerrctrl.data.prettyDateTime
 import com.vknxworks.seerrctrl.data.str
+import com.vknxworks.seerrctrl.data.without
 import com.vknxworks.seerrctrl.ui.BackBar
 import com.vknxworks.seerrctrl.ui.EmptyBox
 import com.vknxworks.seerrctrl.ui.FormSpec
@@ -258,7 +261,9 @@ private fun SettingsForm(
                         enabled = state.dirty && !act.busy,
                         onClick = {
                             act.run(App.str(R.string.saved), onOk = { state.saved(); try { App.session.refresh() } catch (_: Exception) {} }) {
-                                if (method == "PUT") App.api.put(path, state.obj) else App.api.post(path, state.obj)
+                                // Seerr refuses its own API key in the general settings ("read-only"), and keeps what isn't sent.
+                                val body = if (regen) state.obj.without(usersKeys + listOf("apiKey", "mediaServerType", "defaultPermissions", "defaultQuotas")) else state.obj
+                                if (method == "PUT") App.api.put(path, body) else App.api.post(path, body)
                             }
                         },
                     ) { Text(stringResource(R.string.save)) }
@@ -312,10 +317,8 @@ private fun UsersSettings() {
                         enabled = (state.dirty || perms != main.long("defaultPermissions")) && !act.busy,
                         onClick = {
                             act.run(App.str(R.string.saved), onOk = { state.saved(); load.reload(silent = true) }) {
-                                val body = JSONObject(main.toString())
-                                state.obj.keys().forEach { body.put(it, state.obj.opt(it)) }
-                                body.put("defaultPermissions", perms)
-                                App.api.post("/settings/main", body)
+                                // Only what this page shows: Seerr keeps the rest.
+                                App.api.post("/settings/main", state.obj.without(emptyList()).put("defaultPermissions", perms))
                             }
                         },
                     ) { Text(stringResource(R.string.save)) }
@@ -335,13 +338,25 @@ private fun MediaServerSettings() {
     val ms = App.session.mediaServer
     val key = if (ms == MediaServer.Plex) "plex" else "jellyfin"
     val load = rememberLoad("ms") { App.api.obj("/settings/$key") }
+    val libraries = remember(key) {
+        MediaLibraries(key, { ApiException(0, App.str(R.string.library_list_unreadable)) }) { method, path, query, body -> App.api.call(method, path, query, body) }
+    }
     var libs by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var libsRefused by remember { mutableStateOf<String?>(null) }
     var scan by remember { mutableStateOf<JSONObject?>(null) }
     var poll by remember { mutableIntStateOf(0) }
 
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(poll) {
-        try { libs = App.api.arr("/settings/$key/library").objects() } catch (_: Exception) {}
+        // Never from ".../library": up to Seerr 3.4, asking for that switches every library off.
+        try {
+            libs = libraries.list()
+            libsRefused = null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            libsRefused = e.message ?: App.str(R.string.something_went_wrong)
+        }
         while (true) {
             try { scan = App.api.obj("/settings/$key/sync") } catch (_: Exception) {}
             if (scan?.bool("running") != true) break
@@ -361,28 +376,29 @@ private fun MediaServerSettings() {
                         hide = setOf("libraries", "machineId", "apiKey", "serverId"),
                         labels = mapOf("ip" to App.str(R.string.hostname_or_ip), "useSsl" to App.str(R.string.use_ssl), "urlBase" to App.str(R.string.url_base), "externalHostname" to App.str(R.string.external_url),
                             "jellyfinForgotPasswordUrl" to App.str(R.string.forgot_password_url), "webAppUrl" to App.str(R.string.web_app_url)),
-                        readOnly = if (ms == MediaServer.Plex) emptySet() else setOf("name"),
+                        readOnly = setOf("name"),
                     ),
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
                     Button(enabled = state.dirty && !act.busy, onClick = {
-                        act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post("/settings/$key", state.obj) }
+                        act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post("/settings/$key", state.obj.without(MediaLibraries.NOT_SENT)) }
                     }) { Text(stringResource(R.string.save_connection)) }
                 }
 
                 SheetHeader(stringResource(R.string.libraries))
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({
-                        act.run(App.str(R.string.libraries_synced), onOk = { poll++ }) { App.api.post("/settings/$key/library/sync") }
+                        act.run(App.str(R.string.libraries_synced), onOk = { poll++ }, onRefused = { act.say(it); poll++ }) { libraries.sync() }
                     }) { Icon(Icons.Outlined.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.sync_libraries)) }
                 }
+                libsRefused?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                 libs.forEach { lib ->
                     ListItem(
                         headlineContent = { Text(lib.str("name") ?: "") },
                         supportingContent = { Text(lib.str("type")?.replaceFirstChar { it.uppercase() } ?: "") },
                         trailingContent = {
                             Switch(lib.bool("enabled"), { on ->
-                                act.run(onOk = { poll++ }) { App.api.put("/settings/$key/library/${lib.str("id")}", jsonOf("enabled" to on)) }
+                                act.run(onOk = { poll++ }, onRefused = { act.say(it); poll++ }) { libraries.switch(lib.str("id") ?: "", on) }
                             })
                         },
                     )
@@ -528,14 +544,16 @@ private fun ServiceEditor(kind: String, id: Int?) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     OutlinedButton(enabled = !act.busy, onClick = {
                         act.run(App.str(R.string.connected_to, label)) {
-                            val res = App.api.post("/settings/$kind/test", state.obj) as? JSONObject ?: JSONObject()
+                            val res = App.api.post("/settings/$kind/test", state.obj.without(listOf("id"))) as? JSONObject ?: JSONObject()
                             test = res
                             res.str("urlBase")?.let { if (state.get("baseUrl")?.toString().isNullOrEmpty()) state.set("baseUrl", it) }
                         }
                     }) { Text(stringResource(R.string.test)) }
                     Button(enabled = !act.busy && (state.dirty || id == null), onClick = {
                         act.run(App.str(R.string.saved), onOk = { closeScreen() }) {
-                            if (id == null) App.api.post("/settings/$kind", state.obj) else App.api.put("/settings/$kind/$id", state.obj)
+                            // The number is in the address; in the body Seerr refuses it ("read-only").
+                                val body = state.obj.without(listOf("id"))
+                                if (id == null) App.api.post("/settings/$kind", body) else App.api.put("/settings/$kind/$id", body)
                         }
                     }) { Text(stringResource(R.string.save)) }
                 }

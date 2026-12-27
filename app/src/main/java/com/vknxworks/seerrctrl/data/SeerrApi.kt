@@ -182,7 +182,7 @@ class SeerrApi(private val prefs: Prefs) {
     suspend fun put(path: String, body: Any? = JSONObject()): Any? = call("PUT", path, emptyMap(), body)
     suspend fun delete(path: String, body: Any? = null, query: Map<String, Any?> = emptyMap()): Any? = call("DELETE", path, query, body)
 
-    private suspend fun call(method: String, path: String, query: Map<String, Any?>, body: Any?): Any? =
+    internal suspend fun call(method: String, path: String, query: Map<String, Any?>, body: Any?): Any? =
         withContext(Dispatchers.IO) {
             val url = "$baseUrl/api/v1$path".toHttpUrl().newBuilder().apply {
                 query.forEach { (k, v) -> if (v != null && v.toString().isNotEmpty()) addQueryParameter(k, v.toString()) }
