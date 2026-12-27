@@ -1,5 +1,9 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.vknxworks.seerrctrl.ui.components.LinearProgressIndicator
 import com.vknxworks.seerrctrl.ui.components.LocalMessages
 import com.vknxworks.seerrctrl.ui.components.PageMessages
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
@@ -235,12 +239,15 @@ fun EmptyBox(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Runs a server action, showing its error (or [done]) in the snackbar. */
+/**
+ * Runs a server action, showing its error (or [done]) in the snackbar. A dialog with something typed in it takes the
+ * error itself ([onRefused]) and stays open, so that nothing typed is lost.
+ */
 class Actions(private val scope: CoroutineScope, private val messages: PageMessages) {
     var busy by mutableStateOf(false)
         private set
 
-    fun run(done: String? = null, onOk: suspend () -> Unit = {}, block: suspend () -> Unit) {
+    fun run(done: String? = null, onOk: suspend () -> Unit = {}, onRefused: (String) -> Unit = messages::say, block: suspend () -> Unit) {
         scope.launch {
             busy = true
             try {
@@ -251,13 +258,20 @@ class Actions(private val scope: CoroutineScope, private val messages: PageMessa
                 // The page or sheet was closed meanwhile: nothing to say about it.
                 throw e
             } catch (e: Exception) {
-                messages.say(e.message ?: App.str(R.string.something_went_wrong))
+                onRefused(e.message ?: App.str(R.string.something_went_wrong))
             }
             busy = false
         }
     }
 
     fun say(text: String) = messages.say(text)
+}
+
+/** The last line of a dialog that stays open while Seerr answers: that it is busy, or why it was refused. */
+@Composable
+fun DialogState(act: Actions, refused: String?) {
+    if (act.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    else refused?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
 }
 
 @Composable

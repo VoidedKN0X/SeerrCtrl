@@ -9,6 +9,8 @@ CHECKED_LINE
 ### Fixed
 - **When Seerr refuses something you do under "Manage", the reason is shown on that sheet.** Before, it appeared behind it and couldn't be seen.
 - "Marked as available", "User deleted" and the like are shown again after the sheet or page closed. They went away together with it. Found by reading the code.
+- **What you typed stays when Seerr refuses it:** a changed comment, a new slider, a job's schedule, an override rule, permissions for several users. Their windows closed before Seerr answered; now they stay open and show the reason.
+- What you type in an issue while your comment before it is being sent stays in the field.
 - After a request, its window closes at once. It stayed open for four seconds, with the message behind it.
 
 ## v1.20.6 (2026-12-27)

@@ -146,7 +146,13 @@ fun ManageMediaSheet(details: JSONObject, type: String, onDismiss: () -> Unit, o
         MediaCache.invalidate(type, details.int("id")); onChanged(); onDismiss()
     }, block = block)
 
-    ModalBottomSheet(onDismiss, sheetState = sheet) {
+    fun swipedAway() {
+        // Nobody waits for the answer any more, but Seerr may have done it: the page asks again.
+        if (act.busy) { MediaCache.invalidate(type, details.int("id")); onChanged() }
+        onDismiss()
+    }
+
+    ModalBottomSheet(::swipedAway, sheetState = sheet) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(stringResource(R.string.manage_2, title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 

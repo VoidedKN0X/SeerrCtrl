@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.admin
 
+import com.vknxworks.seerrctrl.ui.DialogState
 import com.vknxworks.seerrctrl.ui.awaitOnScreen
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.clickable
@@ -709,6 +710,7 @@ private fun DiscoverSlidersScreen() {
         var type by remember { mutableStateOf("13") }
         var title by remember { mutableStateOf("") }
         var data by remember { mutableStateOf("") }
+        var refused by remember { mutableStateOf<String?>(null) }
         val hints = mapOf(
             "13" to App.str(R.string.keyword_ids_comma_separated), "15" to App.str(R.string.keyword_ids_comma_separated), "14" to App.str(R.string.genre_id), "16" to App.str(R.string.genre_id),
             "17" to App.str(R.string.search_text), "18" to App.str(R.string.studio_id), "19" to App.str(R.string.network_id), "20" to App.str(R.string.region_provider_ids_e_g_us_8), "21" to App.str(R.string.region_provider_ids_e_g_us_8),
@@ -719,18 +721,22 @@ private fun DiscoverSlidersScreen() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     com.vknxworks.seerrctrl.ui.Dropdown(stringResource(R.string.type), (13..21).map { it.toString() to (sliderNames[it] ?: "") }, type) { type = it }
-                    OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.title)) }, singleLine = true)
-                    OutlinedTextField(data, { data = it }, label = { Text(hints[type] ?: stringResource(R.string.value)) }, singleLine = true)
+                    OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.title)) }, singleLine = true, enabled = !act.busy)
+                    OutlinedTextField(data, { data = it }, label = { Text(hints[type] ?: stringResource(R.string.value)) }, singleLine = true, enabled = !act.busy)
                     Text(stringResource(R.string.ids_are_tmdb_ids_find_them_in_the), style = MaterialTheme.typography.bodySmall)
+                    DialogState(act, refused)
                 }
             },
             confirmButton = {
                 TextButton({
-                    add = false
-                    act.run(App.str(R.string.slider_added), onOk = { reload++ }) {
+                    act.run(
+                        App.str(R.string.slider_added),
+                        onOk = { add = false; reload++ },
+                        onRefused = { if (add) refused = it else act.say(it) },
+                    ) {
                         App.api.post("/settings/discover/add", jsonOf("type" to type.toInt(), "title" to title, "data" to data, "enabled" to true))
                     }
-                }, enabled = title.isNotBlank() && data.isNotBlank()) { Text(stringResource(R.string.add)) }
+                }, enabled = title.isNotBlank() && data.isNotBlank() && !act.busy) { Text(stringResource(R.string.add)) }
             },
             dismissButton = { TextButton({ add = false }) { Text(stringResource(R.string.lock_cancel)) } },
         )
@@ -810,20 +816,25 @@ private fun JobsScreen() {
     }
     editing?.let { j ->
         var cron by remember(j) { mutableStateOf(j.str("cronSchedule") ?: "") }
+        var refused by remember(j) { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text(j.str("name") ?: stringResource(R.string.schedule)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(cron, { cron = it }, label = { Text(stringResource(R.string.cron_schedule)) }, singleLine = true)
+                    OutlinedTextField(cron, { cron = it }, label = { Text(stringResource(R.string.cron_schedule)) }, singleLine = true, enabled = !act.busy)
                     Text(stringResource(R.string.six_fields_second_minute_hour_day), style = MaterialTheme.typography.bodySmall)
+                    DialogState(act, refused)
                 }
             },
             confirmButton = {
                 TextButton({
-                    editing = null
-                    act.run(App.str(R.string.schedule_updated), onOk = { reload++ }) { App.api.post("/settings/jobs/${j.str("id")}/schedule", jsonOf("schedule" to cron.trim())) }
-                }) { Text(stringResource(R.string.save)) }
+                    act.run(
+                        App.str(R.string.schedule_updated),
+                        onOk = { if (editing === j) editing = null; reload++ },
+                        onRefused = { if (editing === j) refused = it else act.say(it) },
+                    ) { App.api.post("/settings/jobs/${j.str("id")}/schedule", jsonOf("schedule" to cron.trim())) }
+                }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton({ editing = null }) { Text(stringResource(R.string.lock_cancel)) } },
         )
@@ -958,21 +969,28 @@ private fun OverrideRulesScreen() {
     }
     editing?.let { r ->
         val state = remember(r) { FormState(r) }
+        var refused by remember(r) { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text(stringResource(R.string.edit_rule, r.int("id"))) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    JsonFields(state, FormSpec(hide = setOf("id", "createdAt", "updatedAt"),
-                        types = mapOf("radarrServiceId" to "int", "sonarrServiceId" to "int", "profileId" to "int", "users" to "string",
-                            "genre" to "string", "language" to "string", "keywords" to "string", "rootFolder" to "string", "tags" to "string")))
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                        JsonFields(state, FormSpec(hide = setOf("id", "createdAt", "updatedAt"),
+                            types = mapOf("radarrServiceId" to "int", "sonarrServiceId" to "int", "profileId" to "int", "users" to "string",
+                                "genre" to "string", "language" to "string", "keywords" to "string", "rootFolder" to "string", "tags" to "string")))
+                    }
+                    DialogState(act, refused)
                 }
             },
             confirmButton = {
                 TextButton({
-                    editing = null
-                    act.run(App.str(R.string.rule_saved), onOk = { reload++ }) { App.api.put("/overrideRule/${r.int("id")}", state.obj) }
-                }) { Text(stringResource(R.string.save)) }
+                    act.run(
+                        App.str(R.string.rule_saved),
+                        onOk = { if (editing === r) editing = null; reload++ },
+                        onRefused = { if (editing === r) refused = it else act.say(it) },
+                    ) { App.api.put("/overrideRule/${r.int("id")}", state.obj) }
+                }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton({ editing = null }) { Text(stringResource(R.string.lock_cancel)) } },
         )

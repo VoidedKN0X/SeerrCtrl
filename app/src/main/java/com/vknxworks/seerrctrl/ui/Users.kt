@@ -352,18 +352,29 @@ fun UsersScreen() {
         "jellyfin", "plex" -> ImportUsersDialog(dialog == "plex", { dialog = null }) { dialog = null; reload++ }
         "perms" -> {
             var perms by remember { mutableLongStateOf(0L) }
+            var refused by remember { mutableStateOf<String?>(null) }
             AlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(pluralStringResource(R.plurals.permissions_for_users, selected.size, selected.size)) },
-                text = { Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) { PermissionEditor(perms) { perms = it } } },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f, fill = false).heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+                            PermissionEditor(perms, enabled = !act.busy) { perms = it }
+                        }
+                        DialogState(act, refused)
+                    }
+                },
                 confirmButton = {
                     TextButton({
                         val ids = selected.toList()
-                        dialog = null
-                        act.run(App.str(R.string.permissions_updated), onOk = { selected.clear(); reload++ }) {
+                        act.run(
+                            App.str(R.string.permissions_updated),
+                            onOk = { if (dialog == "perms") dialog = null; selected.clear(); reload++ },
+                            onRefused = { if (dialog == "perms") refused = it else act.say(it) },
+                        ) {
                             App.api.put("/user", JSONObject().put("ids", JSONArray(ids)).put("permissions", perms))
                         }
-                    }) { Text(stringResource(R.string.save)) }
+                    }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
                 },
                 dismissButton = { TextButton({ dialog = null }) { Text(stringResource(R.string.lock_cancel)) } },
             )

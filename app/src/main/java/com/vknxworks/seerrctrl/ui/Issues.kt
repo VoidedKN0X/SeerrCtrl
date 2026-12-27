@@ -215,8 +215,10 @@ fun IssueScreen(id: Int) {
                     FilledIconButton(
                         enabled = reply.isNotBlank() && !act.busy,
                         onClick = {
-                            act.run(onOk = { reply = ""; load.reload(silent = true) }) {
-                                App.api.post("/issue/${i.int("id")}/comment", jsonOf("message" to reply.trim()))
+                            val sent = reply
+                            // What was typed while Seerr answered stays.
+                            act.run(onOk = { if (reply == sent) reply = ""; load.reload(silent = true) }) {
+                                App.api.post("/issue/${i.int("id")}/comment", jsonOf("message" to sent.trim()))
                             }
                         },
                     ) { Icon(Icons.AutoMirrored.Outlined.Send, stringResource(R.string.send)) }
@@ -291,15 +293,23 @@ fun IssueScreen(id: Int) {
     }
     editing?.let { c ->
         var text by remember(c) { mutableStateOf(c.str("message") ?: "") }
+        var refused by remember(c) { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text(stringResource(R.string.edit_comment)) },
-            text = { OutlinedTextField(text, { text = it }, minLines = 3, modifier = Modifier.fillMaxWidth()) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(text, { text = it }, minLines = 3, enabled = !act.busy, modifier = Modifier.fillMaxWidth())
+                    DialogState(act, refused)
+                }
+            },
             confirmButton = {
                 TextButton({
-                    editing = null
-                    act.run(onOk = { load.reload(silent = true) }) { App.api.put("/issueComment/${c.int("id")}", jsonOf("message" to text.trim())) }
-                }) { Text(stringResource(R.string.save)) }
+                    act.run(
+                        onOk = { if (editing === c) editing = null; load.reload(silent = true) },
+                        onRefused = { if (editing === c) refused = it else act.say(it) },
+                    ) { App.api.put("/issueComment/${c.int("id")}", jsonOf("message" to text.trim())) }
+                }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton({ editing = null }) { Text(stringResource(R.string.lock_cancel)) } },
         )
