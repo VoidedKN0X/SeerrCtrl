@@ -3,7 +3,7 @@ package com.vknxworks.seerrctrl.ui
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.vknxworks.seerrctrl.ui.components.LinearProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import com.vknxworks.seerrctrl.ui.components.LocalMessages
 import com.vknxworks.seerrctrl.ui.components.PageMessages
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
