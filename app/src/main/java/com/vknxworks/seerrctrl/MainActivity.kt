@@ -1,4 +1,6 @@
 package com.vknxworks.seerrctrl
+import com.vknxworks.seerrctrl.ui.components.LocalMessages
+import com.vknxworks.seerrctrl.ui.components.PageMessages
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -69,8 +71,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,7 +100,6 @@ import com.vknxworks.seerrctrl.ui.CollectionScreen
 import com.vknxworks.seerrctrl.ui.IssueScreen
 import com.vknxworks.seerrctrl.ui.LocalNav
 import com.vknxworks.seerrctrl.ui.YouScreen
-import com.vknxworks.seerrctrl.ui.LocalSnackbar
 import com.vknxworks.seerrctrl.ui.MainScreen
 import com.vknxworks.seerrctrl.ui.MediaScreen
 import com.vknxworks.seerrctrl.ui.PersonScreen
@@ -294,8 +293,8 @@ object DeepLink {
 
 @Composable
 private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewModel()) {
-    val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val messages = remember { PageMessages(scope) }
     var signedIn by remember { mutableStateOf(App.prefs.isConfigured) }
     // What the saved session says. When the phone can't read it, that is said instead of asking the server without it.
     var saved by remember { mutableStateOf(App.prefs.session()) }
@@ -385,7 +384,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             forgetAccountData(activity)
             signedIn = false
             if (!gone) android.widget.Toast.makeText(activity, R.string.sign_in_not_deleted, android.widget.Toast.LENGTH_LONG).show()
-            snack.showSnackbar(App.str(R.string.your_session_ended_please_sign_in))
+            messages.say(App.str(R.string.your_session_ended_please_sign_in))
         }
     }
 
@@ -442,7 +441,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         val note = DeepLink.note ?: return@LaunchedEffect
         if (lockVm.locked) return@LaunchedEffect
         DeepLink.note = null
-        snack.showSnackbar(note)
+        messages.say(note)
     }
 
     // Whatever can or can't be read of the sign-in: the lock itself decides.
@@ -454,7 +453,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         return
     }
 
-    CompositionLocalProvider(LocalSnackbar provides snack) {
+    CompositionLocalProvider(LocalMessages provides messages) {
         Box(Modifier.fillMaxSize().then(if (showLock) Modifier.clearAndSetSemantics { } else Modifier)) {
             if (!signedIn) {
                 SetupScreen(onDone = { saved = App.prefs.session(); signedIn = true }, onCancel = null)
@@ -472,16 +471,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                 AdaptiveShell(activity, ::logout)
                 ServerTrustPrompts(onLogout = ::logout)
             }
-            SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp)) { data ->
-                androidx.compose.material3.Snackbar(
-                    data,
-                    shape = com.vknxworks.seerrctrl.ui.theme.CtrlShapes.Control,
-                    containerColor = com.vknxworks.seerrctrl.ui.theme.CtrlColors.Raised,
-                    contentColor = com.vknxworks.seerrctrl.ui.theme.CtrlColors.Text,
-                    actionColor = com.vknxworks.seerrctrl.ui.theme.CtrlColors.AccentText,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-            }
+            messages.Host(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp))
         }
     }
     // Turning the lock on or off, or changing the PIN (from Settings), on top of the app.

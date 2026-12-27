@@ -2,6 +2,15 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.7 (2026-12-27)
+
+CHECKED_LINE
+
+### Fixed
+- **When Seerr refuses something you do under "Manage", the reason is shown on that sheet.** Before, it appeared behind it and couldn't be seen.
+- "Marked as available", "User deleted" and the like are shown again after the sheet or page closed. They went away together with it. Found by reading the code.
+- After a request, its window closes at once. It stayed open for four seconds, with the message behind it.
+
 ## v1.20.6 (2026-12-27)
 
 Checked before this release was published, with a made-up Seerr server. On a Samsung Galaxy S9 with a build like the released one: updated from 1.20.5 with the app lock on, the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused; a page in between that answers "401" (a proxy's, a gateway's) signed 1.20.5 out and this version not, also after a new start; when Seerr only said that something isn't allowed, SeerrCtrl asked once whether the sign-in still holds and stayed signed in; when Seerr itself ended the session, the sign-in screen came once, with the server's address filled in; the app lock turned off and on again, and "Forgot PIN?" logged out and removed it. On an Android emulator: a sign-in that Seerr refused in the background led to one request and one notification, and to none in three more checks; after signing in again the checks went on, and a proxy's page didn't stop them; on a Wi-Fi without internet SeerrCtrl still checked, while 1.20.5 waited; the settings saved to a file after Android had ended SeerrCtrl behind the page for choosing it, and an earlier file left as it was when the settings couldn't be read; the calendar and the sign-in page after a change of language. **Not tried:** a real Seerr server, whether a real Seerr sends a new cookie together with a refusal, and the busy secure storage while the lock is turned off.

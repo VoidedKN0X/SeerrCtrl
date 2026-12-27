@@ -29,6 +29,7 @@ import com.vknxworks.seerrctrl.data.SettingsBackup
 import com.vknxworks.seerrctrl.data.SettingsBackups
 import com.vknxworks.seerrctrl.notify.Notifier
 import com.vknxworks.seerrctrl.ui.components.AlertDialog
+import com.vknxworks.seerrctrl.ui.components.LocalMessages
 import com.vknxworks.seerrctrl.ui.lock.expectReturn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -48,9 +49,9 @@ fun BackupSection() {
     val ctx = LocalContext.current
     val texts = LocalResources.current
     val scope = rememberCoroutineScope()
-    val snack = LocalSnackbar.current
+    val messages = LocalMessages.current!!
     var pending by remember { mutableStateOf<SettingsBackup?>(null) }
-    fun say(id: Int) { scope.launch { snack.showSnackbar(texts.getString(id)) } }
+    fun say(id: Int) = messages.say(texts.getString(id))
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult

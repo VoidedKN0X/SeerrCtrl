@@ -1,5 +1,10 @@
 package com.vknxworks.seerrctrl.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.Alignment
 import com.vknxworks.seerrctrl.ui.lock.GuardWindow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -240,8 +245,13 @@ fun ModalBottomSheet(
         containerColor = CtrlColors.Surface,
         contentColor = CtrlColors.Text,
         tonalElevation = 0.dp,
-        content = content,
-    )
+    ) {
+        val messages = LocalMessages.current
+        Box {
+            Column(content = content)
+            messages?.Over(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding())
+        }
+    }
 }
 
 /** Material switch replaced by [CtrlSwitch]. */

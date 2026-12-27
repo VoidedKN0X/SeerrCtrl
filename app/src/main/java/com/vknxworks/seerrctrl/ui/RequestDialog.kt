@@ -56,6 +56,7 @@ import com.vknxworks.seerrctrl.data.obj
 import com.vknxworks.seerrctrl.data.objects
 import com.vknxworks.seerrctrl.data.objs
 import com.vknxworks.seerrctrl.data.str
+import com.vknxworks.seerrctrl.ui.components.LocalMessages
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -80,7 +81,7 @@ fun RequestDialog(
 ) {
     val s = App.session
     val scope = rememberCoroutineScope()
-    val snack = LocalSnackbar.current
+    val messages = LocalMessages.current!!
     val tv = type == "tv"
     val tmdbId = details.int("id")
     val title = details.str("title") ?: details.str("name") ?: ""
@@ -177,10 +178,10 @@ fun RequestDialog(
                 asUser?.let { if (it != s.userId) body.put("userId", it) }
                 if (existing != null) {
                     App.api.put("/request/${existing.int("id")}", body)
-                    snack.showSnackbar(App.str(R.string.request_updated))
+                    messages.say(App.str(R.string.request_updated))
                 } else {
                     App.api.post("/request", body)
-                    snack.showSnackbar(if (is4k) App.str(R.string.requested_4k, title) else App.str(R.string.requested_3, title))
+                    messages.say(if (is4k) App.str(R.string.requested_4k, title) else App.str(R.string.requested_3, title))
                 }
                 MediaCache.invalidate(type, tmdbId)
                 onDone()

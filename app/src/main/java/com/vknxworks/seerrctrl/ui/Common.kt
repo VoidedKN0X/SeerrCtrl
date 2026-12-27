@@ -1,5 +1,7 @@
 package com.vknxworks.seerrctrl.ui
 
+import com.vknxworks.seerrctrl.ui.components.LocalMessages
+import com.vknxworks.seerrctrl.ui.components.PageMessages
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import android.content.Context
 import android.content.Intent
@@ -45,7 +47,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import com.vknxworks.seerrctrl.ui.components.Switch
 import androidx.compose.material3.Text
@@ -99,7 +100,6 @@ import com.vknxworks.seerrctrl.ui.theme.CtrlType
 // ---------------- navigation ----------------
 
 val LocalNav = staticCompositionLocalOf<NavHostController> { error("no nav") }
-val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("no snackbar") }
 
 /** A paged list from a discover-style endpoint (page/totalPages/results). */
 data class BrowseSpec(val title: String, val path: String, val params: Map<String, Any?> = emptyMap())
@@ -236,7 +236,7 @@ fun EmptyBox(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
 }
 
 /** Runs a server action, showing its error (or [done]) in the snackbar. */
-class Actions(private val scope: CoroutineScope, private val snack: SnackbarHostState) {
+class Actions(private val scope: CoroutineScope, private val messages: PageMessages) {
     var busy by mutableStateOf(false)
         private set
 
@@ -246,22 +246,25 @@ class Actions(private val scope: CoroutineScope, private val snack: SnackbarHost
             try {
                 block()
                 onOk()
-                done?.let { snack.showSnackbar(it) }
+                done?.let { messages.say(it) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                // The page or sheet was closed meanwhile: nothing to say about it.
+                throw e
             } catch (e: Exception) {
-                snack.showSnackbar(e.message ?: App.str(R.string.something_went_wrong))
+                messages.say(e.message ?: App.str(R.string.something_went_wrong))
             }
             busy = false
         }
     }
 
-    fun say(text: String) { scope.launch { snack.showSnackbar(text) } }
+    fun say(text: String) = messages.say(text)
 }
 
 @Composable
 fun rememberActions(): Actions {
     val scope = rememberCoroutineScope()
-    val snack = LocalSnackbar.current
-    return remember { Actions(scope, snack) }
+    val messages = LocalMessages.current!!
+    return remember { Actions(scope, messages) }
 }
 
 // ---------------- app bars ----------------
