@@ -81,7 +81,12 @@ import java.net.URLEncoder
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.seerrctrl.R
 
-private enum class Method(val label: String) { MediaServer(App.str(R.string.media_server)), Plex(App.str(R.string.plex)), Local(App.str(R.string.seerr_account)) }
+private enum class Method(private val text: Int) {
+    MediaServer(R.string.media_server), Plex(R.string.plex), Local(R.string.seerr_account);
+
+    /** Read each time: the language can change while the app is open. */
+    val label: String get() = App.str(text)
+}
 
 /**
  * First start (and re-login): server address, then whichever sign-in methods the server has turned on —

@@ -31,6 +31,7 @@ import com.vknxworks.seerrctrl.notify.Notifier
 import com.vknxworks.seerrctrl.ui.components.AlertDialog
 import com.vknxworks.seerrctrl.ui.lock.expectReturn
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -53,13 +54,16 @@ fun BackupSection() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        // To its end, also when the app locks or the page goes meanwhile.
+        scope.launch(NonCancellable) {
             val ok = runCatching {
                 val text = SettingsBackups.export(App.settings, App.lock, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
-                    ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException()
+                    com.vknxworks.seerrctrl.data.ChosenFile.write(ctx.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.seerrctrl.data.ChosenFile.deleteIfEmpty(ctx.contentResolver, uri) }
             say(if (ok) R.string.backup_saved else R.string.backup_save_failed)
         }
     }

@@ -2,12 +2,15 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.20.6 (2026-12-26)
+## v1.20.6 (2026-12-27)
+
+Checked before this release was published, with a made-up Seerr server. On a Samsung Galaxy S9 with a build like the released one: updated from 1.20.5 with the app lock on, the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused; a page in between that answers "401" (a proxy's, a gateway's) signed 1.20.5 out and this version not, also after a new start; when Seerr only said that something isn't allowed, SeerrCtrl asked once whether the sign-in still holds and stayed signed in; when Seerr itself ended the session, the sign-in screen came once, with the server's address filled in; the app lock turned off and on again, and "Forgot PIN?" logged out and removed it. On an Android emulator: a sign-in that Seerr refused in the background led to one request and one notification, and to none in three more checks; after signing in again the checks went on, and a proxy's page didn't stop them; on a Wi-Fi without internet SeerrCtrl still checked, while 1.20.5 waited; the settings saved to a file after Android had ended SeerrCtrl behind the page for choosing it, and an earlier file left as it was when the settings couldn't be read; the calendar and the sign-in page after a change of language. **Not tried:** a real Seerr server, whether a real Seerr sends a new cookie together with a refusal, and the busy secure storage while the lock is turned off.
 
 ### Fixed
 - **A proxy, a VPN or a hotel's Wi-Fi that answers "401" no longer signs you out.** SeerrCtrl took that for Seerr's answer and deleted the sign-in. And when Seerr did end your session, the app only said that you don't have permission. Now it asks Seerr whether you're still signed in, and only its own no takes you to the sign-in screen.
 - **A sign-in that Seerr refused is no longer sent again by the background check.** It asked with the ended session every 15 minutes. Now it stops until you sign in again. A page from something in between (a proxy, a hotel's network) isn't taken for that; then it goes on trying. A notification says that notifications have stopped.
 - **Checks in the background also run while your internet is down.** On a Wi-Fi without internet they waited, also when Seerr was right there at home.
+- After you changed the language, "My requests", "All requests" and "Watchlist" in the calendar and the ways to sign in stayed in the old one until SeerrCtrl was started again.
 - When the app lock is turned off while the phone's secure storage is busy, the saved sign-in could stay locked with a key that was then deleted, so that you had to sign in again. Found by reading the code. Now the lock stays on and says so.
 
 ## v1.20.5 (2026-12-26)

@@ -90,7 +90,12 @@ data class CalEvent(
     enum class Kind { Cinema, Digital, Physical, Release, Episode, Premiere }
 }
 
-private enum class Source(val label: String) { Mine(App.str(R.string.my_requests)), All(App.str(R.string.all_requests)), Watchlist(App.str(R.string.watchlist)) }
+private enum class Source(private val text: Int) {
+    Mine(R.string.my_requests), All(R.string.all_requests), Watchlist(R.string.watchlist);
+
+    /** Read each time: the language can change while the app is open. */
+    val label: String get() = App.str(text)
+}
 
 private fun parseDay(raw: String?): LocalDate? = try {
     when {
