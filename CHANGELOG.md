@@ -14,6 +14,7 @@ CHECKED_LINE
 - **An empty answer, or a web page in place of Seerr's answer, no longer counts as "no permissions" or "no settings".** On a user's permissions and in the settings, "Save" would then have sent that back. Now the page says that the answer couldn't be read. "Set up Seerr's webhook" also stops when the current one can't be read. Found by reading the code.
 - The page with Seerr's logs is no longer empty. SeerrCtrl expected them in another form than Seerr sends.
 - **When Seerr refuses something you do under "Manage", the reason is shown on that sheet.** Before, it appeared behind it and couldn't be seen.
+- With the keyboard open, a message like "couldn't be sent" on a page is shown above it. It was hidden behind the keyboard.
 - "Marked as available", "User deleted" and the like are shown again after the sheet or page closed. They went away together with it. Found by reading the code.
 - **Permissions for several users start from what they have now.** Before, everything was unticked, so ticking one permission took all their others away. When their permissions differ, SeerrCtrl says so and only saves after you tick that yours replace them.
 - Seerr's owner and yourself can no longer be selected there: Seerr left them out without saying so.

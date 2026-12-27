@@ -68,6 +68,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -471,7 +472,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                 AdaptiveShell(activity, ::logout)
                 ServerTrustPrompts(onLogout = ::logout)
             }
-            messages.Host(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp))
+            messages.Host(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 88.dp))
         }
     }
     // Turning the lock on or off, or changing the PIN (from Settings), on top of the app.
