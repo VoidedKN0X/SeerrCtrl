@@ -1,4 +1,6 @@
 package com.vknxworks.seerrctrl.ui
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.NoAutofill
 
@@ -256,6 +258,8 @@ fun UsersScreen() {
     var total by remember(query, sort, reload) { mutableIntStateOf(-1) }
     var loading by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<Int>() }
+    // What each user listed so far may do: a selected one can be out of the list again after a search.
+    val permissionsOf = remember { mutableMapOf<Int, Long>() }
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) } // create | jellyfin | plex | perms
@@ -267,12 +271,18 @@ fun UsersScreen() {
         try {
             if (query.isNotBlank()) delay(300)
             val j = App.api.obj("/user", mapOf("take" to 25, "skip" to users.size, "sort" to sort, "q" to query.ifBlank { null }))
+            j.objs("results").forEach { permissionsOf[it.int("id")] = it.long("permissions") }
             users.addAll(j.objs("results").filter { u -> users.none { it.int("id") == u.int("id") } })
             total = j.obj("pageInfo").int("results", users.size)
         } catch (e: Exception) { act.say(e.message ?: App.str(R.string.couldn_t_load_users)) }
         loading = false
     }
     LaunchedEffect(query, sort, reload) { more() }
+
+    /** Selects a user or not. Seerr leaves out its owner and yourself without saying so, so they can't be selected. */
+    fun pick(id: Int) {
+        if (id in selected) selected.remove(id) else if (id != 1 && id != App.session.userId) selected.add(id)
+    }
     val nearEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 5 } }
     LaunchedEffect(nearEnd) { if (nearEnd && users.isNotEmpty()) more() }
 
@@ -324,7 +334,7 @@ fun UsersScreen() {
                     val sel = id in selected
                     ListItem(
                         leadingContent = {
-                            if (selected.isNotEmpty()) Checkbox(sel, { if (sel) selected.remove(id) else selected.add(id) })
+                            if (selected.isNotEmpty()) Checkbox(sel, { pick(id) }, enabled = id != 1 && id != App.session.userId)
                             else Avatar(u.str("avatar"), u.str("displayName") ?: "?")
                         },
                         headlineContent = { Text(u.str("displayName") ?: u.str("email") ?: stringResource(R.string.user_2, id)) },
@@ -334,10 +344,10 @@ fun UsersScreen() {
                         colors = ListItemDefaults.colors(containerColor = if (sel) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent),
                         modifier = Modifier.combinedClickable(
                             onClick = {
-                                if (selected.isNotEmpty()) { if (sel) selected.remove(id) else selected.add(id) }
+                                if (selected.isNotEmpty()) pick(id)
                                 else nav.go("user/$id")
                             },
-                            onLongClick = { if (id != 1 && id != App.session.userId) selected.add(id) },
+                            onLongClick = { if (!sel) pick(id) },
                         ),
                     )
                 }
@@ -351,7 +361,10 @@ fun UsersScreen() {
         "create" -> CreateUserDialog({ dialog = null }) { dialog = null; reload++ }
         "jellyfin", "plex" -> ImportUsersDialog(dialog == "plex", { dialog = null }) { dialog = null; reload++ }
         "perms" -> {
-            var perms by remember { mutableLongStateOf(0L) }
+            // Saving writes the whole value to each of them: start from what they all have, so that one tick changes one thing.
+            val before = remember { Perm.shared(selected.map { permissionsOf[it] }) }
+            var perms by remember { mutableLongStateOf(before ?: 0L) }
+            var replace by remember { mutableStateOf(false) }
             var refused by remember { mutableStateOf<String?>(null) }
             AlertDialog(
                 onDismissRequest = { dialog = null },
@@ -360,6 +373,15 @@ fun UsersScreen() {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Column(Modifier.weight(1f, fill = false).heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                             PermissionEditor(perms, enabled = !act.busy) { perms = it }
+                        }
+                        if (before == null) {
+                            Row(
+                                Modifier.fillMaxWidth().toggleable(replace, enabled = !act.busy, role = Role.Checkbox) { replace = it },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(replace, null, Modifier.padding(end = 12.dp), enabled = !act.busy)
+                                Text(stringResource(R.string.permissions_differ), style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                         DialogState(act, refused)
                     }
@@ -374,7 +396,7 @@ fun UsersScreen() {
                         ) {
                             App.api.put("/user", JSONObject().put("ids", JSONArray(ids)).put("permissions", perms))
                         }
-                    }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
+                    }, enabled = !act.busy && if (before == null) replace else perms != before) { Text(stringResource(R.string.save)) }
                 },
                 dismissButton = { TextButton({ dialog = null }) { Text(stringResource(R.string.lock_cancel)) } },
             )

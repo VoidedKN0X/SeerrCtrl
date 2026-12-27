@@ -41,6 +41,9 @@ object Perm {
         return if (any) perms.any { value and it != 0L } else perms.all { value and it != 0L }
     }
 
+    /** What several users all have now, or null when they differ (or one isn't known). */
+    fun shared(each: List<Long?>): Long? = each.firstOrNull()?.takeIf { first -> each.all { it == first } }
+
     /** One editable permission, with the ones nested under it (same tree as the web UI). */
     data class Node(val bit: Long, val name: String, val desc: String, val children: List<Node> = emptyList())
 

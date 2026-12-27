@@ -604,6 +604,7 @@
         <item quantity="other">Permissions for %1$d users</item>
     </plurals>
     <string name="permissions_updated">Permissions updated</string>
+    <string name="permissions_differ">Their permissions differ now. Replace each user\'s own with what is ticked here</string>
     <string name="display_name">Display name</string>
     <string name="password_blank_email_them_one">Password (blank = email them one)</string>
     <string name="create">Create</string>

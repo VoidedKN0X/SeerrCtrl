@@ -583,6 +583,7 @@
         <item quantity="other">Rechten voor %1$d gebruikers</item>
     </plurals>
     <string name="permissions_updated">Rechten bijgewerkt</string>
+    <string name="permissions_differ">Hun rechten verschillen nu. Vervang die van elke gebruiker door wat hier is aangevinkt</string>
     <string name="display_name">Weergavenaam</string>
     <string name="password_blank_email_them_one">Wachtwoord (leeg = er wordt een gemaild)</string>
     <string name="create">Aanmaken</string>

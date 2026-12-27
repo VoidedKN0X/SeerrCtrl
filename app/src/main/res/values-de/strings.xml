@@ -583,6 +583,7 @@
         <item quantity="other">Berechtigungen für %1$d Benutzer</item>
     </plurals>
     <string name="permissions_updated">Berechtigungen aktualisiert</string>
+    <string name="permissions_differ">Die Berechtigungen sind jetzt verschieden. Die jedes Benutzers durch die hier gewählten ersetzen</string>
     <string name="display_name">Anzeigename</string>
     <string name="password_blank_email_them_one">Passwort (leer = per E-Mail zusenden)</string>
     <string name="create">Erstellen</string>

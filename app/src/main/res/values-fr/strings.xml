@@ -583,6 +583,7 @@
         <item quantity="other">Autorisations pour %1$d utilisateurs</item>
     </plurals>
     <string name="permissions_updated">Autorisations mises à jour</string>
+    <string name="permissions_differ">Leurs autorisations diffèrent pour l\'instant. Remplacer celles de chaque utilisateur par celles cochées ici</string>
     <string name="display_name">Nom affiché</string>
     <string name="password_blank_email_them_one">Mot de passe (vide = lui en envoyer un par e-mail)</string>
     <string name="create">Créer</string>
