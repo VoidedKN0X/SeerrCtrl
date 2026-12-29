@@ -247,13 +247,11 @@ private fun SettingsForm(
     val act = rememberActions()
     val load = rememberLoad(path) { App.api.obj(path) }
     var askNewKey by rememberSaveable { mutableStateOf(false) }
-    // Set when a new API key was made: the page is read again, and what is typed here and not saved stays.
-    var typed by remember { mutableStateOf<FormState?>(null) }
     var shown by remember { mutableStateOf<FormState?>(null) }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(title, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
-            val state = remember(data) { FormState(data).also { new -> typed?.takeIf { it.dirty }?.let { new.goesOn(it, "apiKey") } } }
-            LaunchedEffect(state) { typed = null; shown = state }
+            val state = remember(data) { FormState(data) }
+            LaunchedEffect(state) { shown = state }
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(8.dp))
                 JsonFields(state, spec.copy(hide = spec.hide + hideKeys))
@@ -286,7 +284,11 @@ private fun SettingsForm(
             confirmButton = {
                 TextButton({
                     askNewKey = false
-                    act.run(App.str(R.string.new_api_key_generated), onOk = { typed = shown; load.reload(silent = true) }) { App.api.post("/settings/main/regenerate") }
+                    act.run(App.str(R.string.new_api_key_generated)) {
+                        // Seerr answers with the settings, the new key in them. Without it the old one goes: it doesn't work any more.
+                        val new = App.api.post("/settings/main/regenerate") as? JSONObject
+                        shown?.fromServer("apiKey", new?.str("apiKey").orEmpty())
+                    }
                 }) { Text(stringResource(R.string.regenerate_api_key_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton({ askNewKey = false }) { Text(stringResource(R.string.lock_cancel)) } },

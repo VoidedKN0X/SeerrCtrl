@@ -71,7 +71,7 @@
     <string name="lock_migrate_intro">Les codes PIN doivent maintenant avoir au moins %1$d chiffres, différents du code PIN de votre téléphone. Votre connexion est chiffrée avec lui quand l\'app est verrouillée.</string>
     <string name="lock_app_subtitle">Demander un code PIN (et éventuellement votre empreinte) à l\'ouverture de SeerrCtrl. Une fois verrouillé, votre connexion reste chiffrée avec le code PIN.</string>
     <string name="lock_app_subtitle_notifications">Demander un code PIN (et éventuellement votre empreinte) à l\'ouverture de SeerrCtrl. Une fois verrouillé, votre connexion reste chiffrée avec le code PIN, sauf la copie dont les notifications ont besoin pour vérifier votre serveur en arrière-plan.</string>
-    <string name="privacy_footer">SeerrCtrl n\'a ni statistiques ni pistage. Il ne communique qu\'avec votre propre serveur Seerr, plus les images de TMDB quand votre serveur ne les met pas en cache, et plex.tv pendant la connexion avec Plex.</string>
+    <string name="privacy_footer">SeerrCtrl n\'a ni statistiques ni pistage. Il ne communique qu\'avec votre propre serveur Seerr, plus les images de TMDB quand votre serveur ne les met pas en cache, plex.tv pendant la connexion avec Plex, et Gravatar et Plex pour les photos de profil si vous les activez.</string>
     <string name="you_title">Vous</string>
     <string name="you_profile">Profil</string>
     <string name="you_profile_subtitle">Vos demandes, quota et statistiques</string>

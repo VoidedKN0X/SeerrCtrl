@@ -80,7 +80,7 @@
     <string name="lock_migrate_intro">PINs now need at least %1$d digits, different from your phone\'s PIN. Your sign-in is encrypted with it while the app is locked.</string>
     <string name="lock_app_subtitle">Ask for an app PIN (and optionally your fingerprint) when opening SeerrCtrl. While locked, your sign-in stays encrypted with the PIN.</string>
     <string name="lock_app_subtitle_notifications">Ask for an app PIN (and optionally your fingerprint) when opening SeerrCtrl. While locked, your sign-in stays encrypted with the PIN, except the copy notifications need to check your server in the background.</string>
-    <string name="privacy_footer">SeerrCtrl has no analytics or tracking. It only talks to your own Seerr server, plus TMDB\'s images when your server doesn\'t cache them and plex.tv while you sign in with Plex.</string>
+    <string name="privacy_footer">SeerrCtrl has no analytics or tracking. It only talks to your own Seerr server, plus TMDB\'s images when your server doesn\'t cache them, plex.tv while you sign in with Plex, and Gravatar and Plex for profile pictures if you turn those on.</string>
     <!-- You page, opened from the profile picture at the top right of every tab -->
     <string name="you_title">You</string>
     <string name="you_profile">Profile</string>

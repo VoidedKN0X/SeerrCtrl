@@ -83,11 +83,12 @@ class FormState(initial: JSONObject) {
 
     fun saved() { dirty = false }
 
-    /** This form goes on with what was typed in [before] and not saved; only [fromServer] is the server's. */
-    fun goesOn(before: FormState, fromServer: String) {
-        val new = get(fromServer)
-        obj = before.obj.deepCopy()
-        set(fromServer, new)
+    /** The server changed [path], if this form has it. What is typed and not saved stays, and there is nothing more to save than before. */
+    fun fromServer(path: String, value: Any?) {
+        if (get(path) == null) return
+        val before = dirty
+        set(path, value)
+        dirty = before
     }
 }
 

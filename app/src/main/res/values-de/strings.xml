@@ -71,7 +71,7 @@
     <string name="lock_migrate_intro">PINs brauchen jetzt mindestens %1$d Ziffern, anders als die PIN deines Smartphones. Deine Anmeldung wird damit verschlüsselt, solange die App gesperrt ist.</string>
     <string name="lock_app_subtitle">Beim Öffnen von SeerrCtrl nach einer App-PIN (und optional deinem Fingerabdruck) fragen. Solange gesperrt, bleibt deine Anmeldung mit der PIN verschlüsselt.</string>
     <string name="lock_app_subtitle_notifications">Beim Öffnen von SeerrCtrl nach einer App-PIN (und optional deinem Fingerabdruck) fragen. Solange gesperrt, bleibt deine Anmeldung mit der PIN verschlüsselt, außer der Kopie, die die Benachrichtigungen brauchen, um deinen Server im Hintergrund zu prüfen.</string>
-    <string name="privacy_footer">SeerrCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinem eigenen Seerr-Server, dazu mit den Bildern von TMDB, wenn dein Server sie nicht zwischenspeichert, und mit plex.tv, während du dich mit Plex anmeldest.</string>
+    <string name="privacy_footer">SeerrCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinem eigenen Seerr-Server, dazu mit den Bildern von TMDB, wenn dein Server sie nicht zwischenspeichert, mit plex.tv, während du dich mit Plex anmeldest, und mit Gravatar und Plex für Profilbilder, wenn du sie einschaltest.</string>
     <string name="you_title">Du</string>
     <string name="you_profile">Profil</string>
     <string name="you_profile_subtitle">Deine Anfragen, Kontingent und Statistiken</string>
