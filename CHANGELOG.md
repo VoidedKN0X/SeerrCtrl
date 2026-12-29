@@ -7,6 +7,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **Turning the phone keeps the open page**, with what you typed on it. On phones that are wide enough on their side, SeerrCtrl went back to its first page and what wasn't saved was gone.
 - **"Regenerate API key" asks first.** One tap made a new key at once, and every app that uses the old one, SeerrCtrl on another phone too, stopped working until it got the new one.
 - **What you typed on that page and didn't save stays when a new key is made.** It was gone without a word.
 - **Seerr's API key can be copied** with a button beside it. It's still hidden until you tap the eye, and Android's preview of what you copied doesn't show it.
