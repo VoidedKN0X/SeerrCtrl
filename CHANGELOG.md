@@ -4,7 +4,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.8 (2026-12-29)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Seerr server, test builds shrunk like the released ones, and without a crash, on a Samsung Galaxy S9: the phone turned with a page open, with typed text, with a question or the request sheet open, twenty times quickly, and while a page slides open or shut; the place in a list and the text in Search after turning and going back; Back with the list beside the page; opened by a shared link and by a notification, upright and on its side; ended by Android with a page open; signing out and in again on its side. The API key hidden, shown and copied; the question before a new key confirmed, cancelled, and tapped twice quickly; a new key refused, answered without a key, and made while something was typed, while the phone was turned and after the page was left. Importing users, permissions and the request sheet with large text, to their last row; the app locked while the question was open; the lock page on its side in English, German and Dutch; the line about privacy in four languages with large text; and last the update from 1.20.7 with the app lock on, where the PIN and the sign-in stayed. Light and dark, and the page for settings that can't be read, were seen in a test build that wasn't shrunk. **Not tried:** a real Seerr server, and an Android emulator.
 
 ### Fixed
 - **Turning the phone keeps the open page**, with what you typed on it. On phones that are wide enough on their side, SeerrCtrl went back to its first page and what wasn't saved was gone.
