@@ -721,6 +721,9 @@
     <string name="only_turn_on_if_you_know_what_it">Only turn on if you know what it does; it can lock you out of the web UI over plain HTTP.</string>
     <string name="new_api_key_generated">New API key generated</string>
     <string name="regenerate_api_key">Regenerate API key</string>
+    <string name="regenerate_api_key_title">Regenerate API key?</string>
+    <string name="regenerate_api_key_body">Everything that uses the old key stops working until you give it the new one.</string>
+    <string name="regenerate_api_key_confirm">Regenerate</string>
     <string name="allow_email_password_sign_in">Allow email &amp; password sign-in</string>
     <string name="allow_media_server_sign_in">Allow media server sign-in</string>
     <string name="allow_new_plex_users_to_sign_in">Allow new Plex users to sign in</string>

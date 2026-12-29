@@ -695,6 +695,9 @@
     <string name="only_turn_on_if_you_know_what_it">Zet dit alleen aan als je weet wat het doet; het kan je over gewoon HTTP uit de webinterface sluiten.</string>
     <string name="new_api_key_generated">Nieuwe API-sleutel gegenereerd</string>
     <string name="regenerate_api_key">API-sleutel opnieuw genereren</string>
+    <string name="regenerate_api_key_title">API-sleutel opnieuw genereren?</string>
+    <string name="regenerate_api_key_body">Alles wat de oude sleutel gebruikt, werkt niet meer tot je daar de nieuwe invult.</string>
+    <string name="regenerate_api_key_confirm">Vernieuwen</string>
     <string name="allow_email_password_sign_in">Aanmelden met e-mail en wachtwoord toestaan</string>
     <string name="allow_media_server_sign_in">Aanmelden via de mediaserver toestaan</string>
     <string name="allow_new_plex_users_to_sign_in">Nieuwe Plex-gebruikers laten aanmelden</string>

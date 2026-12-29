@@ -695,6 +695,9 @@
     <string name="only_turn_on_if_you_know_what_it">N\'activez que si vous savez ce que cela fait ; cela peut vous bloquer l\'accès à l\'interface web en HTTP simple.</string>
     <string name="new_api_key_generated">Nouvelle clé API générée</string>
     <string name="regenerate_api_key">Régénérer la clé API</string>
+    <string name="regenerate_api_key_title">Régénérer la clé API ?</string>
+    <string name="regenerate_api_key_body">Tout ce qui utilise l\'ancienne clé cesse de fonctionner tant que vous n\'y avez pas mis la nouvelle.</string>
+    <string name="regenerate_api_key_confirm">Régénérer</string>
     <string name="allow_email_password_sign_in">Autoriser la connexion par e-mail et mot de passe</string>
     <string name="allow_media_server_sign_in">Autoriser la connexion via le serveur multimédia</string>
     <string name="allow_new_plex_users_to_sign_in">Autoriser les nouveaux utilisateurs Plex à se connecter</string>

@@ -78,8 +78,8 @@ import java.util.concurrent.TimeUnit
 private const val PUSH_OFF = 0
 private const val PUSH_NTFY = 1
 
-/** Copies without showing it in clipboard previews: anyone with the push address can wake SeerrCtrl. */
-private fun copySensitive(context: Context, text: String) {
+/** Copies without showing it in clipboard previews, such as an API key or the push address, with which anyone can wake SeerrCtrl. */
+internal fun copySensitive(context: Context, text: String) {
     val clip = ClipData.newPlainText(context.getString(R.string.app_name), text).apply {
         description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
     }

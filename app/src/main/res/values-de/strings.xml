@@ -695,6 +695,9 @@
     <string name="only_turn_on_if_you_know_what_it">Nur einschalten, wenn du weißt, was es tut; es kann dich über einfaches HTTP aus der Weboberfläche aussperren.</string>
     <string name="new_api_key_generated">Neuer API-Schlüssel erzeugt</string>
     <string name="regenerate_api_key">API-Schlüssel neu erzeugen</string>
+    <string name="regenerate_api_key_title">API-Schlüssel neu erzeugen?</string>
+    <string name="regenerate_api_key_body">Alles, was den alten Schlüssel benutzt, funktioniert nicht mehr, bis du dort den neuen einträgst.</string>
+    <string name="regenerate_api_key_confirm">Neu erzeugen</string>
     <string name="allow_email_password_sign_in">Anmeldung mit E-Mail und Passwort erlauben</string>
     <string name="allow_media_server_sign_in">Anmeldung über den Medienserver erlauben</string>
     <string name="allow_new_plex_users_to_sign_in">Neuen Plex-Benutzern die Anmeldung erlauben</string>

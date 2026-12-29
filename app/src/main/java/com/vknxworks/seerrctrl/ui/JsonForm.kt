@@ -3,10 +3,12 @@ import com.vknxworks.seerrctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -34,6 +36,7 @@ import com.vknxworks.seerrctrl.data.deepCopy
 import com.vknxworks.seerrctrl.data.humanize
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.seerrctrl.R
 
@@ -79,6 +82,13 @@ class FormState(initial: JSONObject) {
     }
 
     fun saved() { dirty = false }
+
+    /** This form goes on with what was typed in [before] and not saved; only [fromServer] is the server's. */
+    fun goesOn(before: FormState, fromServer: String) {
+        val new = get(fromServer)
+        obj = before.obj.deepCopy()
+        set(fromServer, new)
+    }
 }
 
 /**
@@ -188,6 +198,7 @@ private fun TextInput(
     multiline: Boolean, secret: Boolean, number: Boolean, onChange: (String) -> Unit,
 ) {
     var show by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         NoAutofill(enabled = secret) // A service's API key isn't a login to save in a password manager.
         OutlinedTextField(
@@ -195,7 +206,13 @@ private fun TextInput(
             singleLine = !multiline, minLines = if (multiline) 3 else 1,
             visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = if (secret) ({
-                IconButton({ show = !show }) { Icon(if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(R.string.show)) }
+                Row {
+                    IconButton({ show = !show }) { Icon(if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(R.string.show)) }
+                    // Text in a switched-off field can't be selected.
+                    if (readOnly && value.isNotEmpty()) {
+                        IconButton({ copySensitive(context, value) }) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.push_copy)) }
+                    }
+                }
             }) else null,
             keyboardOptions = KeyboardOptions(
                 keyboardType = when {

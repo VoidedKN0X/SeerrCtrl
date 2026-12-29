@@ -65,6 +65,7 @@ import com.vknxworks.seerrctrl.ui.components.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -245,18 +246,21 @@ private fun SettingsForm(
     val nav = LocalNav.current
     val act = rememberActions()
     val load = rememberLoad(path) { App.api.obj(path) }
+    var askNewKey by rememberSaveable { mutableStateOf(false) }
+    // Set when a new API key was made: the page is read again, and what is typed here and not saved stays.
+    var typed by remember { mutableStateOf<FormState?>(null) }
+    var shown by remember { mutableStateOf<FormState?>(null) }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(title, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
-            val state = remember(data) { FormState(data) }
+            val state = remember(data) { FormState(data).also { new -> typed?.takeIf { it.dirty }?.let { new.goesOn(it, "apiKey") } } }
+            LaunchedEffect(state) { typed = null; shown = state }
             Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(8.dp))
                 JsonFields(state, spec.copy(hide = spec.hide + hideKeys))
                 extra(state)
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     if (regen) {
-                        OutlinedButton({
-                            act.run(App.str(R.string.new_api_key_generated), onOk = { load.reload(silent = true) }) { App.api.post("/settings/main/regenerate") }
-                        }) { Text(stringResource(R.string.regenerate_api_key)) }
+                        OutlinedButton({ askNewKey = true }, enabled = !act.busy) { Text(stringResource(R.string.regenerate_api_key)) }
                     }
                     Button(
                         enabled = state.dirty && !act.busy,
@@ -272,6 +276,21 @@ private fun SettingsForm(
                 Spacer(Modifier.height(48.dp))
             }
         }
+    }
+    if (askNewKey) {
+        AlertDialog(
+            onDismissRequest = { askNewKey = false },
+            guard = true,
+            title = { Text(stringResource(R.string.regenerate_api_key_title)) },
+            text = { Text(stringResource(R.string.regenerate_api_key_body)) },
+            confirmButton = {
+                TextButton({
+                    askNewKey = false
+                    act.run(App.str(R.string.new_api_key_generated), onOk = { typed = shown; load.reload(silent = true) }) { App.api.post("/settings/main/regenerate") }
+                }) { Text(stringResource(R.string.regenerate_api_key_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ askNewKey = false }) { Text(stringResource(R.string.lock_cancel)) } },
+        )
     }
 }
 

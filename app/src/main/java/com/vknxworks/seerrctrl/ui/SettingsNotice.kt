@@ -2,7 +2,6 @@ package com.vknxworks.seerrctrl.ui
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.seerrctrl.R
+import com.vknxworks.seerrctrl.ui.components.AlertDialog
 import java.io.IOException
 import kotlinx.coroutines.launch
 
