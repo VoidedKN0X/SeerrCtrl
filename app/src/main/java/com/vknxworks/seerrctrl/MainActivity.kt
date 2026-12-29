@@ -43,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -545,44 +544,48 @@ private fun AdaptiveShell(activity: FragmentActivity, logout: () -> Unit) {
     val hinge = layoutInfo?.displayFeatures?.filterIsInstance<FoldingFeature>()
         ?.firstOrNull { it.orientation == FoldingFeature.Orientation.VERTICAL && it.isSeparating }
 
+    val nav = rememberNavController()
+    // One of each for both layouts: turning the phone or unfolding it keeps the open page, what is typed there and the tabs.
+    val tabs = remember { androidx.compose.runtime.movableContentOf { MainScreen() } }
+    val details = remember(nav) {
+        androidx.compose.runtime.movableContentOf {
+            NavHost(nav, startDestination = "main", enterTransition = enter, exitTransition = exit, popEnterTransition = popEnter, popExitTransition = popExit) {
+                composable("main") { if (LocalTwoPane.current) EmptyPane() else tabs() }
+                detailRoutes(logout)
+            }
+        }
+    }
+
     // Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the screens keep clear of
     // them (the background still runs edge to edge).
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(sideInsets())) {
         val width = maxWidth
         val twoPane = width >= 700.dp
         MainTab.rail = width >= 600.dp
-        key(twoPane) {
-            val nav = rememberNavController()
-            LaunchedEffect(DeepLink.route) {
-                DeepLink.route?.let { r -> DeepLink.route = null; nav.navigate(r) }
-            }
-            CompositionLocalProvider(LocalNav provides nav) {
-                if (!twoPane) {
-                    NavHost(nav, startDestination = "main", enterTransition = enter, exitTransition = exit, popEnterTransition = popEnter, popExitTransition = popExit) {
-                        composable("main") { MainScreen() }
-                        detailRoutes(logout)
-                    }
-                } else {
-                    val hingeStart = hinge?.let { with(density) { it.bounds.left.toDp() } }
-                    val hingeEnd = hinge?.let { with(density) { it.bounds.right.toDp() } }
-                    val listWidth = if (hingeStart != null && hingeStart > 280.dp && hingeStart < width - 280.dp) hingeStart
-                    else (width * 0.42f).coerceIn(360.dp, 480.dp)
-                    val gap = if (hingeStart != null && hingeEnd != null && hingeStart == listWidth) hingeEnd - hingeStart else 0.dp
-                    Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.width(listWidth).fillMaxHeight()) { MainScreen() }
-                        if (gap > 0.dp) Spacer(Modifier.width(gap)) else VerticalDivider()
-                        Box(Modifier.weight(1f).fillMaxHeight()) {
-                            NavHost(nav, startDestination = "empty", enterTransition = enter, exitTransition = exit, popEnterTransition = popEnter, popExitTransition = popExit) {
-                                composable("empty") { EmptyPane() }
-                                detailRoutes(logout)
-                            }
-                        }
-                    }
+        LaunchedEffect(DeepLink.route) {
+            DeepLink.route?.let { r -> DeepLink.route = null; nav.navigate(r) }
+        }
+        CompositionLocalProvider(LocalNav provides nav, LocalTwoPane provides twoPane) {
+            if (!twoPane) {
+                details()
+            } else {
+                val hingeStart = hinge?.let { with(density) { it.bounds.left.toDp() } }
+                val hingeEnd = hinge?.let { with(density) { it.bounds.right.toDp() } }
+                val listWidth = if (hingeStart != null && hingeStart > 280.dp && hingeStart < width - 280.dp) hingeStart
+                else (width * 0.42f).coerceIn(360.dp, 480.dp)
+                val gap = if (hingeStart != null && hingeEnd != null && hingeStart == listWidth) hingeEnd - hingeStart else 0.dp
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.width(listWidth).fillMaxHeight()) { tabs() }
+                    if (gap > 0.dp) Spacer(Modifier.width(gap)) else VerticalDivider()
+                    Box(Modifier.weight(1f).fillMaxHeight()) { details() }
                 }
             }
         }
     }
 }
+
+/** The tabs stand beside the opened page, which then takes the whole of its own side. */
+private val LocalTwoPane = androidx.compose.runtime.compositionLocalOf { false }
 
 private val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition =
     { slideInHorizontally(tween(300)) { it / 5 } + fadeIn(tween(220)) }

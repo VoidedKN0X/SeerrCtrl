@@ -75,6 +75,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,7 +125,9 @@ fun MainScreen() {
         add(TabDef(MainTab.MORE, Icons.Outlined.MoreHoriz, App.str(R.string.tab_more)))
     }
 
-    BackHandler(MainTab.selected != MainTab.DISCOVER) { MainTab.selected = MainTab.DISCOVER }
+    // Beside an open page, Back first closes that page.
+    val open by LocalNav.current.currentBackStackEntryAsState()
+    BackHandler(MainTab.selected != MainTab.DISCOVER && open?.destination?.route == "main") { MainTab.selected = MainTab.DISCOVER }
 
     // One content for both layouts: turning the phone (bar <-> side rail) keeps every tab as it was.
     val content = remember {
