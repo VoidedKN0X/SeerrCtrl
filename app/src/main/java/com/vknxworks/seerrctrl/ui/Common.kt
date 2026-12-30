@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -289,6 +290,10 @@ fun rememberActions(): Actions {
  * pass one; the bar itself stays put.
  */
 @OptIn(ExperimentalMaterial3Api::class)
+/** Text at 1.3 or more: a status then stands below the name it belongs to, not beside it. */
+@Composable
+fun bigText(): Boolean = LocalDensity.current.fontScale >= 1.3f
+
 @Composable
 fun BackBar(
     title: String,
@@ -309,7 +314,7 @@ fun BackBar(
         CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onBack)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = if (bigText()) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, maxLines = if (bigText()) 3 else 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
                 Text(it, style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -400,7 +405,7 @@ fun PosterCard(tile: Tile, width: Dp?, onClick: () -> Unit, modifier: Modifier =
         if (sub != null) {
             Text(
                 sub, style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp),
+                maxLines = if (tile.type == "person") 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp),
             )
         }
     }
@@ -410,18 +415,20 @@ fun posterWidth(): Dp = when (App.settings.posterSize) { 0 -> 104.dp; 2 -> 150.d
 
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, onMore: (() -> Unit)? = null) {
-    Row(
-        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 22.dp, bottom = 8.dp).heightIn(min = 40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (onMore != null) {
-            TextButton(onMore) {
-                Text(stringResource(R.string.see_all).uppercase(), style = CtrlType.Status, color = CtrlColors.AccentText)
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(14.dp), tint = CtrlColors.AccentText)
-            }
+    val more = @Composable {
+        if (onMore != null) TextButton(onMore) {
+            Text(stringResource(R.string.see_all).uppercase(), style = CtrlType.Status, color = CtrlColors.AccentText)
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(14.dp), tint = CtrlColors.AccentText)
         }
+    }
+    val place = modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 22.dp, bottom = 8.dp).heightIn(min = 40.dp)
+    if (bigText() && onMore != null) Column(place) {
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.align(Alignment.End)) { more() }
+    } else Row(place, verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        more()
     }
 }
 
@@ -482,9 +489,11 @@ fun SignalRow(
     lead: String? = null,
     icon: ImageVector? = null,
     subtitle: String? = null,
+    status: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val below = bigText()
     Column(modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
         HorizontalDivider(Modifier.padding(horizontal = 20.dp), thickness = 1.dp, color = CtrlColors.Divider)
         Row(
@@ -501,6 +510,11 @@ fun SignalRow(
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) Text(subtitle, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (below) status?.invoke()
+            }
+            if (status != null && !below) {
+                Spacer(Modifier.width(12.dp))
+                status()
             }
             if (trailing != null) {
                 Spacer(Modifier.width(12.dp))

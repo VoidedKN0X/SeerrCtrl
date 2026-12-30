@@ -190,7 +190,7 @@ fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
 fun CtrlStatus(text: String, color: Color, modifier: Modifier = Modifier, dotFirst: Boolean = false) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (dotFirst) CtrlDot(color)
-        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (!dotFirst) CtrlDot(color)
     }
 }

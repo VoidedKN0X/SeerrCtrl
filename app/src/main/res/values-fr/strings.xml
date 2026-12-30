@@ -799,6 +799,10 @@
     <string name="series_streaming_services">Services de streaming (séries)</string>
     <string name="discover_sliders">Carrousels Découvrir</string>
     <string name="sliders_reset">Carrousels réinitialisés</string>
+    <string name="reset_sliders_title">Réinitialiser les carrousels Découvrir ?</string>
+    <string name="reset_sliders_body">Seerr reprend ses propres carrousels dans leur ordre d\'origine. Ceux que vous avez ajoutés disparaissent, pour tout le monde sur ce serveur.</string>
+    <string name="delete_slider_title">Supprimer le carrousel « %1$s » ?</string>
+    <string name="delete_rule_title">Supprimer cette règle de remplacement ?</string>
     <string name="add_slider">Ajouter un carrousel</string>
     <string name="save_order">Enregistrer l\'ordre</string>
     <string name="slider">Carrousel</string>

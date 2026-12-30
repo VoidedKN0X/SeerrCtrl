@@ -108,11 +108,17 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
     var sort by rememberSaveable { mutableStateOf("added") }
     var mediaType by rememberSaveable { mutableStateOf("all") }
     var reloadKey by remember { mutableIntStateOf(0) }
-    val items = remember(filter, sort, mediaType, reloadKey) { mutableStateListOf<JSONObject>() }
-    var total by remember(filter, sort, mediaType, reloadKey) { mutableIntStateOf(-1) }
-    var loading by remember { mutableStateOf(false) }
+    // One per filter, order and pull: a newer one starts at once and doesn't wait for the one it replaces.
+    val pages = remember(filter, sort, mediaType, reloadKey) {
+        Pages { skip ->
+            App.api.obj(
+                "/request",
+                mapOf("take" to 20, "skip" to skip, "filter" to filter, "sort" to sort, "mediaType" to mediaType, "requestedBy" to userId),
+            )
+        }
+    }
+    val items = pages.items
     var refreshing by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
     val list = rememberLazyListState()
     // Only the tab itself: the same list also shows one person's requests on their page.
     if (userId == null) ScrollToTopOnReselect(MainTab.REQUESTS, list)
@@ -130,22 +136,9 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
     // A different list (filter, type, sort or refresh): start picking again.
     LaunchedEffect(filter, sort, mediaType, reloadKey) { picked.clear() }
 
-    suspend fun more() {
-        if (loading || (total >= 0 && items.size >= total)) return
-        loading = true; error = null
-        try {
-            val j = App.api.obj(
-                "/request",
-                mapOf("take" to 20, "skip" to items.size, "filter" to filter, "sort" to sort, "mediaType" to mediaType, "requestedBy" to userId),
-            )
-            items.addAll(j.objs("results").filter { r -> items.none { it.int("id") == r.int("id") } })
-            total = j.obj("pageInfo").int("results", items.size)
-        } catch (e: Exception) { error = e.message }
-        loading = false; refreshing = false
-    }
-    LaunchedEffect(filter, sort, mediaType, reloadKey) { more() }
+    LaunchedEffect(pages) { pages.more(); refreshing = false }
     val nearEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 4 } }
-    LaunchedEffect(nearEnd) { if (nearEnd && items.isNotEmpty()) more() }
+    LaunchedEffect(nearEnd) { if (nearEnd && items.isNotEmpty()) pages.more() }
 
     fun changed() { reloadKey++; onChanged() }
 
@@ -223,18 +216,19 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                             r, swipeActs, decided,
                             onDecided = { approved ->
                                 // Drop it straight away from the pending list; elsewhere refresh to show the new status.
-                                if (filter == "pending") { items.remove(r); total = (total - 1).coerceAtLeast(0); onChanged() }
+                                if (filter == "pending") { items.remove(r); pages.total = (pages.total - 1).coerceAtLeast(0); onChanged() }
                                 else changed()
                             },
                             onFailed = ::changed,
                         ) { RequestCard(r, onChanged = ::changed) }
                     }
                 }
-                if (loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
-                if (!loading && items.isEmpty()) {
+                if (pages.loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
+                if (!pages.loading && items.isEmpty()) {
                     item {
-                        if (error != null) ErrorBox(error!!) { scope.launch { more() } }
-                        else EmptyBox(Icons.Outlined.Theaters, stringResource(R.string.no_requests_here))
+                        val error = pages.error
+                        if (error != null) ErrorBox(error) { scope.launch { pages.more() } }
+                        else if (pages.empty) EmptyBox(Icons.Outlined.Theaters, stringResource(R.string.no_requests_here))
                     }
                 }
             }
@@ -435,6 +429,13 @@ fun RequestInline(r: JSONObject, onChanged: () -> Unit, onEdit: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(),
     ) {
+        val below = bigText()
+        val state = @Composable {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (r.bool("is4k")) { Pill("4K", MaterialTheme.colorScheme.tertiary); Spacer(Modifier.width(6.dp)) }
+                RequestPill(status)
+            }
+        }
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(by.str("avatar"), by.str("displayName") ?: "?", 28.dp)
@@ -443,13 +444,13 @@ fun RequestInline(r: JSONObject, onChanged: () -> Unit, onEdit: () -> Unit) {
                     Text(by.str("displayName") ?: stringResource(R.string.someone), fontWeight = FontWeight.SemiBold)
                     Text(timeAgo(r.str("createdAt")) ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (r.bool("is4k")) { Pill("4K", MaterialTheme.colorScheme.tertiary); Spacer(Modifier.width(6.dp)) }
-                RequestPill(status)
+                if (!below) state()
             }
+            if (below) state()
             val seasons = r.objs("seasons").map { it.int("seasonNumber") }.sorted()
             if (seasons.isNotEmpty()) Text(stringResource(R.string.seasons_list, seasons.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
             if (status == RequestStatus.Pending && (manage || mine) || manage && status == RequestStatus.Failed) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     if (manage && status == RequestStatus.Pending) {
                         FilledTonalButton({ act.run(App.str(R.string.approved), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/approve") } }) { Text(stringResource(R.string.approve)) }
                         OutlinedButton({ act.run(App.str(R.string.declined), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/decline") } }) { Text(stringResource(R.string.decline)) }

@@ -799,6 +799,10 @@
     <string name="series_streaming_services">Streamingdiensten voor series</string>
     <string name="discover_sliders">Ontdekrijen</string>
     <string name="sliders_reset">Rijen gereset</string>
+    <string name="reset_sliders_title">Ontdekrijen resetten?</string>
+    <string name="reset_sliders_body">Seerr toont weer zijn eigen rijen in de oorspronkelijke volgorde. Rijen die je zelf hebt toegevoegd, zijn weg, voor iedereen op deze server.</string>
+    <string name="delete_slider_title">Rij “%1$s” verwijderen?</string>
+    <string name="delete_rule_title">Deze uitzonderingsregel verwijderen?</string>
     <string name="add_slider">Rij toevoegen</string>
     <string name="save_order">Volgorde opslaan</string>
     <string name="slider">Rij</string>

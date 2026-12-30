@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl.ui
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.outlined.HourglassTop
 import com.vknxworks.seerrctrl.ui.theme.EggKind
 import com.vknxworks.seerrctrl.ui.theme.rememberEgg
@@ -407,7 +408,7 @@ private fun ActionRow(
             val playContext = LocalContext.current
             val jelly = remember(d) { if (!tv && s.mediaServer == com.vknxworks.seerrctrl.data.MediaServer.Jellyfin) com.vknxworks.seerrctrl.data.JellyLink.movie(d) else null }
             val inJelly = remember(jelly) { jelly != null && JellyCtrl.canOpen(playContext, jelly) }
-            Button({ if (inJelly && jelly != null) JellyCtrl.open(playContext, jelly) else onPlay(playUrl) }, Modifier.height(52.dp)) {
+            Button({ if (inJelly && jelly != null) JellyCtrl.open(playContext, jelly) else onPlay(playUrl) }, Modifier.heightIn(min = 52.dp)) {
                 Icon(Icons.Outlined.PlayArrow, null); Spacer(Modifier.width(6.dp))
                 Text(if (inJelly) stringResource(R.string.play_in_jellyctrl) else stringResource(R.string.play_on, s.mediaServer.label))
             }
@@ -419,7 +420,7 @@ private fun ActionRow(
             OutlinedButton({}, enabled = false) { Icon(Icons.Outlined.Block, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.blocklisted)) }
         } else {
             if (canRequest && requestable(status)) {
-                Button({ onRequest(false) }, Modifier.height(52.dp)) {
+                Button({ onRequest(false) }, Modifier.heightIn(min = 52.dp)) {
                     Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(6.dp))
                     Text(if (tv && status != MediaStatus.Unknown && status != MediaStatus.Deleted) stringResource(R.string.request_more) else stringResource(R.string.request))
                 }
@@ -429,7 +430,7 @@ private fun ActionRow(
                 val padawan = rememberEgg()
                 val patience = stringResource(R.string.egg_padawan)
                 var pokes by remember { mutableStateOf(0) }
-                OutlinedButton({ pokes++; if (pokes % 3 == 0) padawan.fire(patience, EggKind.Note) }, Modifier.height(52.dp)) {
+                OutlinedButton({ pokes++; if (pokes % 3 == 0) padawan.fire(patience, EggKind.Note) }, Modifier.heightIn(min = 52.dp)) {
                     Icon(Icons.Outlined.HourglassTop, null); Spacer(Modifier.width(6.dp)); Text(status.label)
                 }
             }
@@ -591,7 +592,10 @@ private fun Facts(d: JSONObject, tv: Boolean) {
     ) {
         rows.forEachIndexed { i, (k, v) ->
             if (i > 0) HorizontalDivider(color = CtrlColors.Outline)
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (bigText()) Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                CtrlLabel(k)
+                Text(v, style = MaterialTheme.typography.bodyMedium)
+            } else Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CtrlLabel(k, Modifier.weight(0.45f))
                 Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.55f))
             }
@@ -610,13 +614,13 @@ private fun SeasonRow(tvId: Int, season: JSONObject, info: JSONObject?) {
             lead = "S%02d".format(n),
             title = season.str("name") ?: stringResource(R.string.season_2, n),
             subtitle = listOfNotNull(pluralStringResource(R.plurals.episodes_count, season.int("episodeCount"), season.int("episodeCount")), year(season.str("airDate"))).joinToString(App.str(R.string.list_separator)),
-            trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            status = {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MediaStatusPill(st)
                     if (App.session.series4k) MediaStatusPill(st4k, is4k = true)
-                    Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, Modifier.size(20.dp), tint = CtrlColors.Muted)
                 }
             },
+            trailing = { Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, Modifier.size(20.dp), tint = CtrlColors.Muted) },
             onClick = { open = !open },
         )
         AnimatedVisibility(open) { Episodes(tvId, n) }
@@ -650,12 +654,12 @@ private fun CollectionCard(c: JSONObject) {
     val nav = LocalNav.current
     SectionHeader(stringResource(R.string.part_of_a_collection))
     Box(
-        Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(110.dp).clip(CtrlShapes.Card)
+        Modifier.padding(horizontal = 20.dp).fillMaxWidth().heightIn(min = 110.dp).clip(CtrlShapes.Card)
             .border(1.dp, CtrlColors.Outline, CtrlShapes.Card)
             .clickable { nav.go("collection/${c.int("id")}") }
     ) {
-        App.session.tmdb(c.str("backdropPath"), "w780")?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-        Box(Modifier.fillMaxSize().background(CtrlColors.Background.copy(alpha = 0.6f)))
+        App.session.tmdb(c.str("backdropPath"), "w780")?.let { AsyncImage(it, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
+        Box(Modifier.matchParentSize().background(CtrlColors.Background.copy(alpha = 0.6f)))
         Column(Modifier.align(Alignment.CenterStart).padding(20.dp)) {
             Text(c.str("name") ?: stringResource(R.string.collection), color = CtrlColors.Text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             CtrlLabel(stringResource(R.string.view_collection), color = CtrlColors.AccentText)
@@ -670,7 +674,7 @@ private fun IssueMini(iss: JSONObject) {
     SignalRow(
         lead = "#${iss.int("id")}",
         title = stringResource(R.string.issue_title, com.vknxworks.seerrctrl.data.IssueTypes.name(iss.int("issueType"))),
-        trailing = { CtrlStatus(if (open) stringResource(R.string.open) else stringResource(R.string.resolved), if (open) CtrlColors.AccentText else CtrlColors.Inactive) },
+        status = { CtrlStatus(if (open) stringResource(R.string.open) else stringResource(R.string.resolved), if (open) CtrlColors.AccentText else CtrlColors.Inactive) },
         onClick = { nav.go("issue/${iss.int("id")}") },
     )
 }

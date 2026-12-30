@@ -162,7 +162,7 @@ fun DiscoverFilterSheet(tv: Boolean, current: Map<String, Any?>, onDismiss: () -
                     onClick = {
                         onApply(current.filterKeys { it in setOf("keywords", "studio", "network") })
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(if (bigText()) 1.3f else 1f),
                 ) { Text(stringResource(R.string.reset)) }
                 Button(
                     onClick = {

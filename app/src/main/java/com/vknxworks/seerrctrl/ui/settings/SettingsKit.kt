@@ -113,6 +113,7 @@ fun GroupRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     modifier: Modifier? = null,
+    titleLines: Int = 6,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val alpha = if (enabled) 1f else 0.5f
@@ -132,7 +133,7 @@ fun GroupRow(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = titleLines, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
@@ -162,6 +163,7 @@ fun GroupSwitch(
     GroupRow(
         title, subtitle, icon, enabled = enabled, onClick = { onChange(!checked) },
         modifier = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        titleLines = Int.MAX_VALUE,
     ) {
         // The whole row toggles; the switch itself only shows the state (TalkBack reads the row as a switch).
         CtrlSwitch(checked, onCheckedChange = null, enabled = enabled)

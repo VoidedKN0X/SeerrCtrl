@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui.admin
 
+import androidx.compose.foundation.layout.FlowRow
 import com.vknxworks.seerrctrl.ui.DialogState
 import com.vknxworks.seerrctrl.ui.awaitOnScreen
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
@@ -256,7 +257,7 @@ private fun SettingsForm(
                 Spacer(Modifier.height(8.dp))
                 JsonFields(state, spec.copy(hide = spec.hide + hideKeys))
                 extra(state)
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                     if (regen) {
                         OutlinedButton({ askNewKey = true }, enabled = !act.busy) { Text(stringResource(R.string.regenerate_api_key)) }
                     }
@@ -566,7 +567,7 @@ private fun ServiceEditor(kind: String, id: Int?) {
                         style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(enabled = !act.busy, onClick = {
                         act.run(App.str(R.string.connected_to, label)) {
                             val res = App.api.post("/settings/$kind/test", state.obj.without(listOf("id"))) as? JSONObject ?: JSONObject()
@@ -671,7 +672,7 @@ private fun NotificationAgentScreen(agent: String) {
                         Text(label)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(enabled = !act.busy, onClick = { act.run(App.str(R.string.test_notification_sent)) { App.api.post("$path/test", state.obj) } }) { Text(stringResource(R.string.send_test)) }
                     Button(enabled = state.dirty && !act.busy, onClick = { act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post(path, state.obj) } }) { Text(stringResource(R.string.save)) }
                 }
@@ -699,6 +700,8 @@ private fun DiscoverSlidersScreen() {
     var dirty by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var add by remember { mutableStateOf(false) }
+    var askReset by remember { mutableStateOf(false) }
+    var remove by remember { mutableStateOf<JSONObject?>(null) }
     val load = rememberLoad(reload) {
         val list = App.api.arr("/settings/discover").objects().sortedBy { it.int("order") }
         sliders.clear(); sliders.addAll(list); dirty = false
@@ -709,7 +712,7 @@ private fun DiscoverSlidersScreen() {
         modifier = Modifier.pulseBackground(),
         topBar = {
             BackBar(stringResource(R.string.discover_sliders), { nav.back() }) {
-                TextButton({ act.run(App.str(R.string.sliders_reset), onOk = { reload++ }) { App.api.get("/settings/discover/reset") } }) { Text(stringResource(R.string.reset)) }
+                TextButton({ askReset = true }) { Text(stringResource(R.string.reset)) }
             }
         },
         floatingActionButton = { FloatingActionButton({ add = true }) { Icon(Icons.Outlined.Add, stringResource(R.string.add_slider)) } },
@@ -739,15 +742,42 @@ private fun DiscoverSlidersScreen() {
                             Row {
                                 IconButton({ if (i > 0) { val x = sliders.removeAt(i); sliders.add(i - 1, x); dirty = true } }, enabled = i > 0) { Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.up)) }
                                 IconButton({ if (i < sliders.lastIndex) { val x = sliders.removeAt(i); sliders.add(i + 1, x); dirty = true } }, enabled = i < sliders.lastIndex) { Icon(Icons.Outlined.ArrowDownward, stringResource(R.string.down)) }
-                                if (!s.bool("isBuiltIn")) IconButton({
-                                    act.run(App.str(R.string.slider_deleted), onOk = { reload++ }) { App.api.delete("/settings/discover/${s.int("id")}") }
-                                }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
+                                if (!s.bool("isBuiltIn")) IconButton({ remove = s }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
                             }
                         },
                     )
                 }
             }
         }
+    }
+    if (askReset) {
+        AlertDialog(
+            onDismissRequest = { askReset = false },
+            guard = true,
+            title = { Text(stringResource(R.string.reset_sliders_title)) },
+            text = { Text(stringResource(R.string.reset_sliders_body)) },
+            confirmButton = {
+                TextButton({
+                    askReset = false
+                    act.run(App.str(R.string.sliders_reset), onOk = { reload++ }) { App.api.get("/settings/discover/reset") }
+                }) { Text(stringResource(R.string.reset), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ askReset = false }) { Text(stringResource(R.string.lock_cancel)) } },
+        )
+    }
+    remove?.let { x ->
+        AlertDialog(
+            onDismissRequest = { remove = null },
+            guard = true,
+            title = { Text(stringResource(R.string.delete_slider_title, x.str("title") ?: stringResource(R.string.slider))) },
+            confirmButton = {
+                TextButton({
+                    remove = null
+                    act.run(App.str(R.string.slider_deleted), onOk = { reload++ }) { App.api.delete("/settings/discover/${x.int("id")}") }
+                }) { Text(stringResource(R.string.lock_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ remove = null }) { Text(stringResource(R.string.lock_cancel)) } },
+        )
     }
     if (add) {
         var type by remember { mutableStateOf("13") }
@@ -981,6 +1011,7 @@ private fun OverrideRulesScreen() {
     val nav = LocalNav.current
     val act = rememberActions()
     var reload by remember { mutableIntStateOf(0) }
+    var remove by remember { mutableStateOf<JSONObject?>(null) }
     var editing by remember { mutableStateOf<JSONObject?>(null) }
     val load = rememberLoad(reload) { App.api.arr("/overrideRule").objects() }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.override_rules), { nav.back() }) }) { pad ->
@@ -1003,7 +1034,7 @@ private fun OverrideRulesScreen() {
                         trailingContent = {
                             Row {
                                 IconButton({ editing = r }) { Icon(Icons.Outlined.Tune, stringResource(R.string.edit)) }
-                                IconButton({ act.run(App.str(R.string.rule_deleted), onOk = { reload++ }) { App.api.delete("/overrideRule/${r.int("id")}") } }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
+                                IconButton({ remove = r }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
                             }
                         },
                     )
@@ -1011,6 +1042,20 @@ private fun OverrideRulesScreen() {
                 if (rules.isEmpty()) item { EmptyBox(Icons.Outlined.Rule, stringResource(R.string.no_override_rules)) }
             }
         }
+    }
+    remove?.let { x ->
+        AlertDialog(
+            onDismissRequest = { remove = null },
+            guard = true,
+            title = { Text(stringResource(R.string.delete_rule_title)) },
+            confirmButton = {
+                TextButton({
+                    remove = null
+                    act.run(App.str(R.string.rule_deleted), onOk = { reload++ }) { App.api.delete("/overrideRule/${x.int("id")}") }
+                }) { Text(stringResource(R.string.lock_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ remove = null }) { Text(stringResource(R.string.lock_cancel)) } },
+        )
     }
     editing?.let { r ->
         val state = remember(r) { FormState(r) }

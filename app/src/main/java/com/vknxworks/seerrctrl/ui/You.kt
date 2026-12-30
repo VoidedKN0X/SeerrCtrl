@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -261,7 +262,7 @@ fun YouScreen(onLogout: () -> Unit) {
             // Support VKNXWorks: the accent button at the bottom, as in every Ctrl app.
             Button(
                 onClick = { openUrl(ctx, SPONSOR_URL) },
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp).heightIn(min = 56.dp),
             ) {
                 Icon(Icons.Outlined.FavoriteBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))

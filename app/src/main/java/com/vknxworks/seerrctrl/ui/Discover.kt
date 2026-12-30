@@ -80,6 +80,7 @@ import com.vknxworks.seerrctrl.data.objs
 import com.vknxworks.seerrctrl.data.str
 import com.vknxworks.seerrctrl.data.strings
 import com.vknxworks.seerrctrl.data.toTile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -447,8 +448,7 @@ fun PagedTileGrid(path: String, params: Map<String, Any?>, modifier: Modifier = 
             val seen = tiles.map { it.type + it.id }.toHashSet()
             tiles.addAll(list.filter { seen.add(it.type + it.id) })
             total = tp; page++
-        } catch (e: Exception) { error = e.message }
-        loading = false
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message } finally { loading = false }
     }
 
     LaunchedEffect(path, params, retry) { next() }

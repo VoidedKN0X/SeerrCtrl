@@ -50,7 +50,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import com.vknxworks.seerrctrl.ui.components.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -255,37 +255,36 @@ fun UsersScreen() {
     var query by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf("displayname") }
     var reload by remember { mutableIntStateOf(0) }
-    val users = remember(query, sort, reload) { mutableStateListOf<JSONObject>() }
-    var total by remember(query, sort, reload) { mutableIntStateOf(-1) }
-    var loading by remember { mutableStateOf(false) }
-    val selected = remember { mutableStateListOf<Int>() }
+    val scope = rememberCoroutineScope()
     // What each user listed so far may do: a selected one can be out of the list again after a search.
     val permissionsOf = remember { mutableMapOf<Int, Long>() }
+    // One per search, order and reload: typing on starts its own and doesn't wait for the one it replaces.
+    val pages = remember(query, sort, reload) {
+        Pages { skip ->
+            if (query.isNotBlank()) delay(300)
+            App.api.obj("/user", mapOf("take" to 25, "skip" to skip, "sort" to sort, "q" to query.ifBlank { null })).also { j ->
+                j.objs("results").forEach { u -> u.longOrNull("permissions")?.let { permissionsOf[u.int("id")] = it } }
+            }
+        }
+    }
+    val users = pages.items
+    val total = pages.total
+    val selected = remember { mutableStateListOf<Int>() }
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) } // create | jellyfin | plex | perms
     val list = rememberLazyListState()
 
-    suspend fun more() {
-        if (loading || (total >= 0 && users.size >= total)) return
-        loading = true
-        try {
-            if (query.isNotBlank()) delay(300)
-            val j = App.api.obj("/user", mapOf("take" to 25, "skip" to users.size, "sort" to sort, "q" to query.ifBlank { null }))
-            j.objs("results").forEach { u -> u.longOrNull("permissions")?.let { permissionsOf[u.int("id")] = it } }
-            users.addAll(j.objs("results").filter { u -> users.none { it.int("id") == u.int("id") } })
-            total = j.obj("pageInfo").int("results", users.size)
-        } catch (e: Exception) { act.say(e.message ?: App.str(R.string.couldn_t_load_users)) }
-        loading = false
-    }
-    LaunchedEffect(query, sort, reload) { more() }
+    LaunchedEffect(pages) { pages.more() }
+    // With users on the page, a next part that fails is said in passing; without any, the page itself says it.
+    LaunchedEffect(pages.error) { pages.error?.let { if (users.isNotEmpty()) act.say(it) } }
 
     /** Selects a user or not. Seerr leaves out its owner and yourself without saying so, so they can't be selected. */
     fun pick(id: Int) {
         if (id in selected) selected.remove(id) else if (id != 1 && id != App.session.userId) selected.add(id)
     }
     val nearEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 5 } }
-    LaunchedEffect(nearEnd) { if (nearEnd && users.isNotEmpty()) more() }
+    LaunchedEffect(nearEnd) { if (nearEnd && users.isNotEmpty()) pages.more() }
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
@@ -352,8 +351,9 @@ fun UsersScreen() {
                         ),
                     )
                 }
-                if (loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
-                if (!loading && users.isEmpty()) item { EmptyBox(Icons.Outlined.Group, stringResource(R.string.no_users_found)) }
+                if (pages.loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
+                if (!pages.loading && users.isEmpty()) pages.error?.let { error -> item { ErrorBox(error) { scope.launch { pages.more() } } } }
+                if (pages.empty) item { EmptyBox(Icons.Outlined.Group, stringResource(R.string.no_users_found)) }
             }
         }
     }
@@ -534,7 +534,7 @@ fun UserSettingsScreen(id: Int) {
     var tab by remember { mutableIntStateOf(0) }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            PrimaryTabRow(tab) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) }) } }
+            PrimaryScrollableTabRow(tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) }) } }
             when (tabs[tab]) {
                 App.str(R.string.general) -> GeneralSettings(id)
                 App.str(R.string.password) -> PasswordSettings(id, self)

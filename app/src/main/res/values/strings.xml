@@ -829,6 +829,10 @@
     <string name="series_streaming_services">Series streaming services</string>
     <string name="discover_sliders">Discover sliders</string>
     <string name="sliders_reset">Sliders reset</string>
+    <string name="reset_sliders_title">Reset the Discover sliders?</string>
+    <string name="reset_sliders_body">Seerr goes back to its own sliders in their first order. Sliders you added are gone, for everybody on this server.</string>
+    <string name="delete_slider_title">Delete the slider “%1$s”?</string>
+    <string name="delete_rule_title">Delete this override rule?</string>
     <string name="add_slider">Add slider</string>
     <string name="save_order">Save order</string>
     <string name="slider">Slider</string>

@@ -231,6 +231,10 @@ fun RequestDialog(
                         val blocked = n in taken && n !in selected
                         val st = info.objs("seasons").firstOrNull { it.int("seasonNumber") == n }
                             ?.let { MediaStatus.of(if (is4k) it.intOrNull("status4k") else it.intOrNull("status")) }
+                        val state = @Composable {
+                            if (st != null && st != MediaStatus.Unknown) MediaStatusPill(st)
+                            else if (blocked) Pill(stringResource(R.string.requested), Status.processing)
+                        }
                         Row(
                             Modifier.fillMaxWidth().clickable(enabled = !blocked) { if (n in selected) selected.remove(n) else selected.add(n) },
                             verticalAlignment = Alignment.CenterVertically,
@@ -239,9 +243,9 @@ fun RequestDialog(
                             Column(Modifier.weight(1f)) {
                                 Text(season.str("name") ?: stringResource(R.string.season_2, n))
                                 Text(stringResource(R.string.episodes_2, season.int("episodeCount")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (bigText()) state()
                             }
-                            if (st != null && st != MediaStatus.Unknown) MediaStatusPill(st)
-                            else if (blocked) Pill(stringResource(R.string.requested), Status.processing)
+                            if (!bigText()) state()
                         }
                     }
                 }

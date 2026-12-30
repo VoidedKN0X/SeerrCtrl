@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.foundation.layout.FlowRow
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -104,27 +105,18 @@ fun IssuesTab() {
     var filter by rememberSaveable { mutableStateOf("open") }
     var sort by rememberSaveable { mutableStateOf("added") }
     var reloadKey by remember { mutableIntStateOf(0) }
-    val items = remember(filter, sort, reloadKey) { mutableStateListOf<JSONObject>() }
-    var total by remember(filter, sort, reloadKey) { mutableIntStateOf(-1) }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    // One per filter, order and pull: a newer one starts at once and doesn't wait for the one it replaces.
+    val pages = remember(filter, sort, reloadKey) {
+        Pages { skip -> App.api.obj("/issue", mapOf("take" to 20, "skip" to skip, "filter" to filter, "sort" to sort)) }
+    }
+    val items = pages.items
     val list = rememberLazyListState()
     ScrollToTopOnReselect(MainTab.ISSUES, list)
     val scope = rememberCoroutineScope()
 
-    suspend fun more() {
-        if (loading || (total >= 0 && items.size >= total)) return
-        loading = true; error = null
-        try {
-            val j = App.api.obj("/issue", mapOf("take" to 20, "skip" to items.size, "filter" to filter, "sort" to sort))
-            items.addAll(j.objs("results").filter { r -> items.none { it.int("id") == r.int("id") } })
-            total = j.obj("pageInfo").int("results", items.size)
-        } catch (e: Exception) { error = e.message }
-        loading = false
-    }
-    LaunchedEffect(filter, sort, reloadKey) { more() }
+    LaunchedEffect(pages) { pages.more() }
     val nearEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 4 } }
-    LaunchedEffect(nearEnd) { if (nearEnd && items.isNotEmpty()) more() }
+    LaunchedEffect(nearEnd) { if (nearEnd && items.isNotEmpty()) pages.more() }
 
     Column(Modifier.fillMaxSize()) {
         TabTitle(stringResource(R.string.issues))
@@ -135,11 +127,12 @@ fun IssuesTab() {
         PullToRefreshBox(false, { reloadKey++ }, Modifier.fillMaxSize()) {
             LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = CtrlBottomBarClearance), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(items, key = { it.int("id") }) { i -> IssueCard(i) }
-                if (loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
-                if (!loading && items.isEmpty()) {
+                if (pages.loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
+                if (!pages.loading && items.isEmpty()) {
                     item {
-                        if (error != null) ErrorBox(error!!) { scope.launch { more() } }
-                        else EmptyBox(Icons.Outlined.CheckCircle, if (filter == "open") stringResource(R.string.no_open_issues) else stringResource(R.string.no_issues))
+                        val error = pages.error
+                        if (error != null) ErrorBox(error) { scope.launch { pages.more() } }
+                        else if (pages.empty) EmptyBox(Icons.Outlined.CheckCircle, if (filter == "open") stringResource(R.string.no_open_issues) else stringResource(R.string.no_issues))
                     }
                 }
             }
@@ -165,7 +158,7 @@ private fun IssueCard(i: JSONObject) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(d.str("title") ?: d.str("name") ?: "…", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Pill(IssueTypes.name(i.int("issueType")), CtrlColors.Muted)
                     Pill(if (open) stringResource(R.string.open) else stringResource(R.string.resolved), if (open) CtrlColors.AccentText else CtrlColors.Inactive)
                 }
@@ -241,7 +234,7 @@ fun IssueScreen(id: Int) {
                         Spacer(Modifier.width(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(d.str("title") ?: d.str("name") ?: "…", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Pill(stringResource(R.string.issue_title, IssueTypes.name(i.int("issueType"))), MaterialTheme.colorScheme.secondary)
                                 Pill(if (open) stringResource(R.string.open) else stringResource(R.string.resolved), if (open) Status.pending else Status.available)
                             }

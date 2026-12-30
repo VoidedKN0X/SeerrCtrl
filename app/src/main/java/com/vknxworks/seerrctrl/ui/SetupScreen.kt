@@ -73,6 +73,7 @@ import com.vknxworks.seerrctrl.data.intOrNull
 import com.vknxworks.seerrctrl.data.jsonOf
 import com.vknxworks.seerrctrl.data.long
 import com.vknxworks.seerrctrl.data.str
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -250,7 +251,7 @@ fun SetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                             Text(stringResource(R.string.allow_self_signed_certificate_you_ll), style = MaterialTheme.typography.bodyMedium)
                         }
                         ErrorText(error)
-                        Button(::connect, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Button(::connect, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                             if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.continue_action))
                         }
                         Text(
@@ -345,7 +346,7 @@ private fun LocalSignIn(pub: JSONObject, onSignedIn: (Any?) -> Unit) {
     PasswordField(pass, stringResource(R.string.password), { pass = it }) { go() }
     ErrorText(error)
     info?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
-    Button({ go() }, enabled = !busy && email.isNotBlank() && pass.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+    Button({ go() }, enabled = !busy && email.isNotBlank() && pass.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         else { Icon(Icons.AutoMirrored.Outlined.Login, null); Spacer(Modifier.size(8.dp)); Text(stringResource(R.string.sign_in)) }
     }
@@ -405,6 +406,8 @@ private fun JellyfinSignIn(type: MediaServer, pub: JSONObject, onSignedIn: (Any?
                 }
                 error = App.str(R.string.the_quick_connect_code_expired_try)
                 quickCode = null
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.message; quickCode = null
             }
@@ -436,7 +439,7 @@ private fun JellyfinSignIn(type: MediaServer, pub: JSONObject, onSignedIn: (Any?
     )
     PasswordField(pass, stringResource(R.string.password), { pass = it }) { go() }
     ErrorText(error)
-    Button({ go() }, enabled = !busy && user.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+    Button({ go() }, enabled = !busy && user.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         else { Icon(Icons.AutoMirrored.Outlined.Login, null); Spacer(Modifier.size(8.dp)); Text(stringResource(R.string.sign_in_with, type.label)) }
     }
@@ -491,6 +494,8 @@ private fun PlexSignIn(onSignedIn: (Any?) -> Unit, openUrl: (String) -> Unit) {
                     }
                 }
                 error = App.str(R.string.plex_sign_in_timed_out_try_again)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.message
             }
@@ -503,7 +508,7 @@ private fun PlexSignIn(onSignedIn: (Any?) -> Unit, openUrl: (String) -> Unit) {
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     ErrorText(error)
-    Button(::start, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+    Button(::start, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
         if (busy) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             Spacer(Modifier.size(10.dp)); Text(stringResource(R.string.waiting_for_plex))

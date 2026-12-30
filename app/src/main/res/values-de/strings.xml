@@ -799,6 +799,10 @@
     <string name="series_streaming_services">Streamingdienste für Serien</string>
     <string name="discover_sliders">Entdecken-Slider</string>
     <string name="sliders_reset">Slider zurückgesetzt</string>
+    <string name="reset_sliders_title">Entdecken-Slider zurücksetzen?</string>
+    <string name="reset_sliders_body">Seerr zeigt wieder seine eigenen Slider in der ursprünglichen Reihenfolge. Selbst hinzugefügte Slider sind weg, für alle auf diesem Server.</string>
+    <string name="delete_slider_title">Slider „%1$s“ löschen?</string>
+    <string name="delete_rule_title">Diese Override-Regel löschen?</string>
     <string name="add_slider">Slider hinzufügen</string>
     <string name="save_order">Reihenfolge speichern</string>
     <string name="slider">Slider</string>
