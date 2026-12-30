@@ -2,6 +2,13 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.10 (2026-12-30)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning the app lock off could sign you out.** If Seerr gave SeerrCtrl a newer session in the moment the lock went off, it was saved with the lock's key, which is deleted right after. At the next start SeerrCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
+
 ## v1.20.9 (2026-12-30)
 
 Checked before this release was published, with a made-up Seerr server, test builds shrunk like the released ones, and without a crash. **On a Samsung Galaxy S9 and an Android emulator:** another filter, pulling down and three filters quickly while the requests and the issues still load (1.20.8 showed the fault on both); the questions before deleting a slider and an override rule cancelled, left with Back and with a tap beside them, seen with the phone turned, and confirmed with two quick taps, which sent one request; the same for "Reset"; the search in the list of users typed on while it loads; a pending request swiped; and with the phone on its side, with normal and the largest text, the last of a person's requests reached and deleted, and "Save password" reached and tapped. **On the S9 only:** the place in the lists after opening a film and after turning; several requests picked and approved together; a page opened on its side, then the app started again on its side; signing out and in again on its side; the API key shown, copied, made new, refused and answered without a key; Search on its side with a list; the filters, a film, a series and the question for a request with the largest text; the lock page on its side in English, German and Dutch; and last the update from 1.20.8 with the app lock on, where the PIN and the sign-in stayed. The pages, sheets and questions were also measured in German and French with the largest text on the emulator, in a test build that wasn't shrunk. **Not tried:** a real Seerr server.
