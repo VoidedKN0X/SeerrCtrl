@@ -2,6 +2,16 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.9 (2026-12-30)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Another filter, or pulling down, while the requests or issues still load gives the list you asked for.** Before, the page stayed on "The coroutine scope left the composition" and the new list was never asked for.
+- **"Reset" of the sliders on Discover asks first.** One tap put them all back at once and removed the ones you made. Deleting a slider of your own and deleting an override rule ask first too.
+- **With large text, nothing gets squeezed or cut off any more on these pages.** "Edit" on a film's page and the name of a season in the request question stood one letter per line, "Save" in the server's settings had no room for its word, and the tabs of a person's settings were cut off. The tabs can now be swiped sideways.
+- With large text, these are now shown in full too: how available a film or series is, the titles of pages and sections, the facts on a film's page, "View collection", the state of an issue, and the names of settings.
+
 ## v1.20.8 (2026-12-29)
 
 Checked before this release was published, with a made-up Seerr server, test builds shrunk like the released ones, and without a crash, on a Samsung Galaxy S9: the phone turned with a page open, with typed text, with a question or the request sheet open, twenty times quickly, and while a page slides open or shut; the place in a list and the text in Search after turning and going back; Back with the list beside the page; opened by a shared link and by a notification, upright and on its side; ended by Android with a page open; signing out and in again on its side. The API key hidden, shown and copied; the question before a new key confirmed, cancelled, and tapped twice quickly; a new key refused, answered without a key, and made while something was typed, while the phone was turned and after the page was left. Importing users, permissions and the request sheet with large text, to their last row; the app locked while the question was open; the lock page on its side in English, German and Dutch; the line about privacy in four languages with large text; and last the update from 1.20.7 with the app lock on, where the PIN and the sign-in stayed. Light and dark, and the page for settings that can't be read, were seen in a test build that wasn't shrunk. **Not tried:** a real Seerr server, and an Android emulator.
