@@ -4,7 +4,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.10 (2026-12-30)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Seerr server and test builds shrunk like the released ones, without a crash. **On a Samsung Galaxy S9:** a newer session that came while the lock went off, in test copies that wait six seconds there (1.20.9 lost the sign-in, 1.20.10 kept it); a phone where 1.20.9 had lost it, updated to 1.20.10, where it asked to sign in again, and signing in worked. **On the S9 and an Android emulator:** the update from 1.20.9 with the app lock on, where the PIN and the sign-in stayed; a wrong PIN; the lock off and on again; and notifications off and on with the lock on, each with a restart. **Not tried:** a real Seerr server.
 
 ### Fixed
 - **Turning the app lock off could sign you out, if you had SeerrCtrl's notifications off.** If Seerr gave SeerrCtrl a newer session in the moment the lock went off, it was saved with the lock's key, which is deleted right after. From the next start on, SeerrCtrl still looked signed in, but your name was gone and Seerr refused what it asked for. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
