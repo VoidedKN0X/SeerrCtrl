@@ -7,7 +7,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
-- **Turning the app lock off could sign you out.** If Seerr gave SeerrCtrl a newer session in the moment the lock went off, it was saved with the lock's key, which is deleted right after. At the next start SeerrCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
+- **Turning the app lock off could sign you out, if you had SeerrCtrl's notifications off.** If Seerr gave SeerrCtrl a newer session in the moment the lock went off, it was saved with the lock's key, which is deleted right after. At the next start SeerrCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
 
 ## v1.20.9 (2026-12-30)
 
