@@ -209,9 +209,9 @@ fun SearchTab() {
     LaunchedEffect(query) { delay(400); debounced = query.trim() }
 
     Column(Modifier.fillMaxSize()) {
-        // On its side the list needs the room; the tab is named in the bar beside it.
+        // On its side with large text the list needs the room; the tab is named in the bar beside it.
         val low = LocalConfiguration.current.screenHeightDp < 480
-        if (!low) TabTitle(stringResource(R.string.tab_search))
+        if (!low || !bigText()) TabTitle(stringResource(R.string.tab_search))
         OutlinedTextField(
             value = query, onValueChange = { query = it },
             placeholder = { Text(stringResource(R.string.search_movies_series_and_people), maxLines = if (low) 1 else 3, overflow = TextOverflow.Ellipsis) },
