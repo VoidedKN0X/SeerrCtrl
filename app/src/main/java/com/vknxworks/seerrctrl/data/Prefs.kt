@@ -21,6 +21,8 @@ class Prefs(context: Context) {
     val sealNow = SealNow { sealWanted() }
 
     private val texts = SavedTexts(LastOpened(KeystoreCrypto), object : Sealer {
+        // Not known yet right at the start: as if it is.
+        override val isOn get() = vault?.enabled != false
         override val isOpen get() = vault?.isOpen == true
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault?.seal(plain)
