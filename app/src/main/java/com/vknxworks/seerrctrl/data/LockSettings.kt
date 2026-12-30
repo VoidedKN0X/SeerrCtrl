@@ -1,6 +1,7 @@
 package com.vknxworks.seerrctrl.data
 
 import com.vknxworks.seerrctrl.data.lock.LockVault
+import com.vknxworks.seerrctrl.data.lock.SealNow
 import android.content.Context
 import com.vknxworks.seerrctrl.data.lock.TwicePrefs
 import androidx.annotation.StringRes
@@ -124,9 +125,9 @@ class LockSettings(context: Context) {
         clearLegacy()
     }
 
-    /** The same after the PIN was confirmed: see [LockVault.turnOff]. */
-    fun turnOff(sealAgain: () -> Unit, unseal: () -> Unit) {
-        vault.turnOff(sealAgain, unseal)
+    /** The same after the PIN was confirmed: see [SealNow.turnOff]. */
+    fun turnOff(sealNow: SealNow, sealAgain: () -> Unit, unseal: () -> Unit) {
+        sealNow.turnOff(vault, sealAgain, unseal)
         clearLegacy()
     }
 

@@ -1,6 +1,7 @@
 package com.vknxworks.seerrctrl.data
 
 import com.vknxworks.seerrctrl.data.lock.LockVault
+import com.vknxworks.seerrctrl.data.lock.SealNow
 import android.content.Context
 import com.vknxworks.seerrctrl.data.lock.TwicePrefs
 
@@ -15,6 +16,9 @@ class Prefs(context: Context) {
     /** The app lock's vault, and whether the session should be sealed with it (set by [com.vknxworks.seerrctrl.App]). */
     var vault: LockVault? = null
     var sealWanted: () -> Boolean = { false }
+
+    /** The same for whoever writes the session, also while the lock is being turned off. */
+    val sealNow = SealNow { sealWanted() }
 
     private val texts = SavedTexts(LastOpened(KeystoreCrypto), object : Sealer {
         override val isOpen get() = vault?.isOpen == true
@@ -37,23 +41,23 @@ class Prefs(context: Context) {
 
     /** A new sign-in. Throws when it can't be saved; the one from before then stays. */
     @Synchronized
-    fun saveSession(cookie: String) = put(texts.write(cookie, sealWanted()))
+    fun saveSession(cookie: String) = put(texts.write(cookie, sealNow()))
 
     /** A newer cookie for the same sign-in. When it can't be saved now, the one from before stays. */
     @Synchronized
     fun saveNewerCookie(cookie: String) {
         // Signed out meanwhile: an answer that comes in late doesn't bring the sign-in back.
         if (savedSession.isNullOrEmpty()) return
-        runCatching { put(texts.write(cookie, sealWanted())) }
+        runCatching { put(texts.write(cookie, sealNow())) }
     }
 
     private fun put(text: String?) = check(sp.edit().putString(SESSION, text).commit()) { "not saved" }
 
-    /** The saved session, sealed by the app lock or not as [seal] says. Throws rather than losing it. */
+    /** The saved session, sealed by the app lock or not, as wanted once it is this one's turn. Throws rather than losing it. */
     @Synchronized
-    fun sealSession(seal: Boolean) {
+    fun sealSession() {
         val saved = savedSession ?: return
-        val now = texts.again(saved, seal)
+        val now = texts.again(saved, sealNow())
         if (now != saved) put(now)
     }
 
@@ -64,12 +68,12 @@ class Prefs(context: Context) {
     fun sealIfNeeded() {
         // Whether the session should be sealed is one of the settings.
         if (Saved.unreadable) return
-        runCatching { sealSession(sealWanted()) }
+        runCatching { sealSession() }
     }
 
     /** At the start, off the main thread: a session the lock doesn't seal gets a new key while the old one still works. */
     fun renewKey() {
-        if (!Saved.unreadable && !sealWanted()) runCatching { sealSession(false) }
+        if (!Saved.unreadable && !sealWanted()) runCatching { sealSession() }
     }
 
     /** "Self-signed certificate" option. Now only means "a certificate is (or should be) pinned". */
