@@ -104,8 +104,8 @@ private val requestFilters: List<Pair<String, String>> get() = listOf(
 
 /**
  * The request list (everyone's for managers, your own otherwise), with filters and approve/decline.
- * [top] stands above it on a person's page and scrolls away with the list, and so do the filters in a low window or
- * with large text: standing still, they would leave no room for the requests.
+ * [top] stands above it on a person's page. In a low window or with large text it scrolls away with the list, and so
+ * do the filters: standing still, they would leave no room for the requests.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -148,9 +148,7 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null, top: (@Composab
 
     fun changed() { reloadKey++; onChanged() }
 
-    val big = bigText()
-    val low = LocalConfiguration.current.screenHeightDp < 480
-    val scrolls = top != null || low || big
+    val scrolls = LocalConfiguration.current.screenHeightDp < 480 || bigText()
     val filters = @Composable {
         if (userId == null) TabTitle(stringResource(R.string.requests))
         Row(
@@ -197,14 +195,12 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null, top: (@Composab
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (!scrolls) { filters(); if (selecting) selection() }
+        if (!scrolls) { top?.invoke(); filters(); if (selecting) selection() }
         PullToRefreshBox(refreshing, { refreshing = true; scope.launch { changed() } }, Modifier.fillMaxSize()) {
             LazyColumn(state = list, contentPadding = PaddingValues(top = if (scrolls) 0.dp else 10.dp, bottom = CtrlBottomBarClearance), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (scrolls) {
                     item(key = "top") { Column { top?.invoke(); filters() } }
-                    // In reach while you pick further down, where there is room for it.
-                    if (selecting && !low && !big) stickyHeader(key = "selection") { Box(Modifier.background(MaterialTheme.colorScheme.background)) { selection() } }
-                    else if (selecting) item(key = "selection") { selection() }
+                    if (selecting) item(key = "selection") { selection() }
                 }
                 if (!selecting && App.session.can(Perm.MANAGE_REQUESTS) && items.any { RequestStatus.of(it.int("status")) == RequestStatus.Pending }) {
                     item(key = "hint") {

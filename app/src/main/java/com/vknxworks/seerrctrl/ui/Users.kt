@@ -153,7 +153,7 @@ fun ProfileScreen(id: Int) {
                 else Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { cards(Modifier.weight(1f)) }
             }
             Box(Modifier.padding(pad).fillMaxSize()) {
-                if (self || s.can(Perm.MANAGE_REQUESTS, Perm.REQUEST_VIEW, any = true)) RequestsTab(userId = id, top = { Column(Modifier.padding(bottom = 6.dp)) { about() } })
+                if (self || s.can(Perm.MANAGE_REQUESTS, Perm.REQUEST_VIEW, any = true)) RequestsTab(userId = id, top = { Column { about() } })
                 else Column(Modifier.verticalScroll(rememberScrollState())) { about() }
             }
         }
