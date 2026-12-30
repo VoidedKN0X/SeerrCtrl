@@ -12,7 +12,8 @@ Not checked on a phone yet.
 - **With large text, nothing gets squeezed or cut off any more on these pages.** "Edit" on a film's page and the name of a season in the request question stood one letter per line, "Save" in the server's settings had no room for its word, and the tabs of a person's settings were cut off. The tabs can now be swiped sideways.
 - **With the phone on its side, a person's requests can be seen on their page.** The profile and the filters filled the whole screen, and the page didn't scroll.
 - **With the phone on its side, "Save password" in a person's settings can be reached.** That page didn't scroll either.
-- With large text, these are now shown in full too: how available a film or series is, the titles of pages and sections, the facts on a film's page, "View collection", the state of an issue, and the names of settings.
+- **With the phone on its side and large text, Search shows more than its search field.** The hint in the field took the whole height.
+- With large text, these are now shown in full too: how available a film or series is, the titles of pages and sections, the facts on a film's page, "View collection", the state of an issue, who asked for a request and when, "Apply" in the filters, and the names of settings.
 
 ## v1.20.8 (2026-12-29)
 
