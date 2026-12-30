@@ -351,7 +351,7 @@ fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = nul
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         d.str("title") ?: d.str("name") ?: stringResource(R.string.loading), style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold, maxLines = if (narrow) 6 else 2, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         listOfNotNull(year(d.str("releaseDate") ?: d.str("firstAirDate")), if (type == "tv") App.str(R.string.series_2) else App.str(R.string.movie_2)).joinToString(App.str(R.string.list_separator)),
@@ -366,7 +366,7 @@ fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = nul
                     if (type == "tv" && seasons.isNotEmpty()) {
                         Text(
                             stringResource(R.string.seasons_list, seasons.joinToString(", ")), style = MaterialTheme.typography.bodySmall,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            maxLines = if (bigText()) 6 else 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -374,7 +374,7 @@ fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = nul
                         Spacer(Modifier.width(6.dp))
                         Text(
                             stringResource(R.string.requested_by_time, by.str("displayName") ?: stringResource(R.string.someone), timeAgo(r.str("createdAt")).orEmpty()),
-                            style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall, maxLines = if (bigText()) 4 else 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.clickable { nav.go("user/${by.int("id")}") },
                         )
                     }

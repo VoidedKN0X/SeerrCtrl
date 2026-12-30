@@ -157,13 +157,15 @@ fun DiscoverFilterSheet(tv: Boolean, current: Map<String, Any?>, onDismiss: () -
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+            val reset = @Composable { m: Modifier ->
                 OutlinedButton(
                     onClick = {
                         onApply(current.filterKeys { it in setOf("keywords", "studio", "network") })
                     },
-                    modifier = Modifier.weight(if (bigText()) 1.3f else 1f),
+                    modifier = m,
                 ) { Text(stringResource(R.string.reset)) }
+            }
+            val apply = @Composable { m: Modifier ->
                 Button(
                     onClick = {
                         val m = current.toMutableMap()
@@ -182,9 +184,12 @@ fun DiscoverFilterSheet(tv: Boolean, current: Map<String, Any?>, onDismiss: () -
                         set("watchRegion", region.takeIf { providers.isNotEmpty() })
                         onApply(m)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                 ) { Text(stringResource(R.string.apply)) }
             }
+            // Side by side, large words would break in the middle.
+            if (bigText()) Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { reset(Modifier.fillMaxWidth()); apply(Modifier.fillMaxWidth()) }
+            else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp)) { reset(Modifier.weight(1f)); apply(Modifier.weight(1f)) }
             Spacer(Modifier.height(8.dp))
         }
     }

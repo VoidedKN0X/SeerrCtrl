@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.seerrctrl.ui.components.CtrlBottomBar
 import com.vknxworks.seerrctrl.ui.components.CtrlTab
@@ -208,10 +209,12 @@ fun SearchTab() {
     LaunchedEffect(query) { delay(400); debounced = query.trim() }
 
     Column(Modifier.fillMaxSize()) {
-        TabTitle(stringResource(R.string.tab_search))
+        // On its side the list needs the room; the tab is named in the bar beside it.
+        val low = LocalConfiguration.current.screenHeightDp < 480
+        if (!low) TabTitle(stringResource(R.string.tab_search))
         OutlinedTextField(
             value = query, onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.search_movies_series_and_people)) },
+            placeholder = { Text(stringResource(R.string.search_movies_series_and_people), maxLines = if (low) 1 else 3, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) } },
             singleLine = true,
