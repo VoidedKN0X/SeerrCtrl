@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -125,7 +126,7 @@ fun ProfileScreen(id: Int) {
         },
     ) { pad ->
         Loaded(load, Modifier.padding(pad)) { (u, q) ->
-            Column(Modifier.padding(pad).fillMaxSize()) {
+            val about = @Composable {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(u.str("avatar"), u.str("displayName") ?: "?", 64.dp)
                     Spacer(Modifier.width(16.dp))
@@ -139,18 +140,21 @@ fun ProfileScreen(id: Int) {
                         prettyDate(u.str("createdAt"))?.let { Text(stringResource(R.string.joined, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatCard(stringResource(R.string.requests), "${u.int("requestCount")}", Modifier.weight(1f))
+                val cards = @Composable { one: Modifier ->
+                    StatCard(stringResource(R.string.requests), "${u.int("requestCount")}", one)
                     q.obj("movie")?.takeIf { it.int("limit") > 0 }?.let { m ->
-                        StatCard(stringResource(R.string.movie_quota), "${m.int("used")}/${m.int("limit")}", Modifier.weight(1f), stringResource(R.string.per_days, m.int("days")))
+                        StatCard(stringResource(R.string.movie_quota), "${m.int("used")}/${m.int("limit")}", one, stringResource(R.string.per_days, m.int("days")))
                     }
                     q.obj("tv")?.takeIf { it.int("limit") > 0 }?.let { t ->
-                        StatCard(stringResource(R.string.season_quota), "${t.int("used")}/${t.int("limit")}", Modifier.weight(1f), stringResource(R.string.per_days, t.int("days")))
+                        StatCard(stringResource(R.string.season_quota), "${t.int("used")}/${t.int("limit")}", one, stringResource(R.string.per_days, t.int("days")))
                     }
                 }
-                if (self || s.can(Perm.MANAGE_REQUESTS, Perm.REQUEST_VIEW, any = true)) {
-                    Box(Modifier.weight(1f)) { RequestsTab(userId = id) }
-                }
+                if (bigText()) Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { cards(Modifier.fillMaxWidth()) }
+                else Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { cards(Modifier.weight(1f)) }
+            }
+            Box(Modifier.padding(pad).fillMaxSize()) {
+                if (self || s.can(Perm.MANAGE_REQUESTS, Perm.REQUEST_VIEW, any = true)) RequestsTab(userId = id, top = { Column(Modifier.padding(bottom = 6.dp)) { about() } })
+                else Column(Modifier.verticalScroll(rememberScrollState())) { about() }
             }
         }
     }
@@ -622,7 +626,7 @@ private fun PasswordSettings(id: Int, self: Boolean) {
     var new1 by remember { mutableStateOf("") }
     var new2 by remember { mutableStateOf("") }
     Loaded(load) { has ->
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 if (has) stringResource(R.string.change_the_password_used_for_signing) else stringResource(R.string.this_account_has_no_seerr_password),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

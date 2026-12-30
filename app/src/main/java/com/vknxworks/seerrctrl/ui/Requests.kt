@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Theaters
+import androidx.compose.ui.platform.LocalConfiguration
 import com.vknxworks.seerrctrl.ui.components.AlertDialog
 import com.vknxworks.seerrctrl.ui.components.Card
 import androidx.compose.material3.Checkbox
@@ -100,10 +102,14 @@ private val requestFilters: List<Pair<String, String>> get() = listOf(
     "available" to App.str(R.string.available), "unavailable" to App.str(R.string.unavailable), "failed" to App.str(R.string.failed), "deleted" to App.str(R.string.deleted), "completed" to App.str(R.string.completed),
 )
 
-/** The request list (everyone's for managers, your own otherwise), with filters and approve/decline. */
+/**
+ * The request list (everyone's for managers, your own otherwise), with filters and approve/decline.
+ * [top] stands above it on a person's page and scrolls away with the list, and so do the filters in a low window or
+ * with large text: standing still, they would leave no room for the requests.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
+fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null, top: (@Composable () -> Unit)? = null) {
     var filter by rememberSaveable { mutableStateOf(if (App.session.can(Perm.MANAGE_REQUESTS) && userId == null) "pending" else "all") }
     var sort by rememberSaveable { mutableStateOf("added") }
     var mediaType by rememberSaveable { mutableStateOf("all") }
@@ -142,7 +148,10 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
 
     fun changed() { reloadKey++; onChanged() }
 
-    Column(Modifier.fillMaxSize()) {
+    val big = bigText()
+    val low = LocalConfiguration.current.screenHeightDp < 480
+    val scrolls = top != null || low || big
+    val filters = @Composable {
         if (userId == null) TabTitle(stringResource(R.string.requests))
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp),
@@ -159,39 +168,50 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                 FilterChip(selecting, { if (selecting) stopSelecting() else selecting = true }, label = { Text(stringResource(R.string.select_several), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             }
         }
-        if (selecting) {
-            val pendingIds = items.filter { RequestStatus.of(it.int("status")) == RequestStatus.Pending }.map { it.int("id") }
-            val chosen = picked.filter { it in pendingIds }
-            FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    pluralStringResource(R.plurals.requests_selected, chosen.size, chosen.size),
-                    style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-                TextButton({
-                    if (chosen.size == pendingIds.size) picked.clear() else { picked.clear(); picked.addAll(pendingIds) }
-                }, enabled = pendingIds.isNotEmpty() && !bulkActs.busy) {
-                    Text(stringResource(if (chosen.size == pendingIds.size && pendingIds.isNotEmpty()) R.string.select_none else R.string.select_all_loaded))
-                }
-                FilledTonalButton(enabled = chosen.isNotEmpty() && !bulkActs.busy, onClick = { confirmBulk = true }) {
-                    Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.approve))
-                }
-                OutlinedButton(enabled = chosen.isNotEmpty() && !bulkActs.busy, onClick = { confirmBulk = false }) {
-                    Icon(Icons.Outlined.Close, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.decline))
-                }
+    }
+    val selection = @Composable {
+        val pendingIds = items.filter { RequestStatus.of(it.int("status")) == RequestStatus.Pending }.map { it.int("id") }
+        val chosen = picked.filter { it in pendingIds }
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                pluralStringResource(R.plurals.requests_selected, chosen.size, chosen.size),
+                style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
+            TextButton({
+                if (chosen.size == pendingIds.size) picked.clear() else { picked.clear(); picked.addAll(pendingIds) }
+            }, enabled = pendingIds.isNotEmpty() && !bulkActs.busy) {
+                Text(stringResource(if (chosen.size == pendingIds.size && pendingIds.isNotEmpty()) R.string.select_none else R.string.select_all_loaded))
+            }
+            FilledTonalButton(enabled = chosen.isNotEmpty() && !bulkActs.busy, onClick = { confirmBulk = true }) {
+                Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.approve))
+            }
+            OutlinedButton(enabled = chosen.isNotEmpty() && !bulkActs.busy, onClick = { confirmBulk = false }) {
+                Icon(Icons.Outlined.Close, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.decline))
             }
         }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        if (!scrolls) { filters(); if (selecting) selection() }
         PullToRefreshBox(refreshing, { refreshing = true; scope.launch { changed() } }, Modifier.fillMaxSize()) {
-            LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = CtrlBottomBarClearance), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(state = list, contentPadding = PaddingValues(top = if (scrolls) 0.dp else 10.dp, bottom = CtrlBottomBarClearance), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (scrolls) {
+                    item(key = "top") { Column { top?.invoke(); filters() } }
+                    // In reach while you pick further down, where there is room for it.
+                    if (selecting && !low && !big) stickyHeader(key = "selection") { Box(Modifier.background(MaterialTheme.colorScheme.background)) { selection() } }
+                    else if (selecting) item(key = "selection") { selection() }
+                }
                 if (!selecting && App.session.can(Perm.MANAGE_REQUESTS) && items.any { RequestStatus.of(it.int("status")) == RequestStatus.Pending }) {
                     item(key = "hint") {
                         Text(
                             stringResource(R.string.swipe_a_pending_request_right_to),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp),
                         )
                     }
                 }
@@ -200,7 +220,7 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                         // While picking, cards don't swipe; a pending one gets a checkbox and is picked by tapping it.
                         val id = r.int("id")
                         val pending = RequestStatus.of(r.int("status")) == RequestStatus.Pending
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (pending) {
                                 Checkbox(id in picked, { if (it) { if (id !in picked) picked.add(id) } else picked.remove(id) }, enabled = !bulkActs.busy)
                             }
@@ -212,7 +232,7 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                             }
                         }
                     } else {
-                        SwipeToDecide(
+                        Box(Modifier.padding(horizontal = 20.dp)) { SwipeToDecide(
                             r, swipeActs, decided,
                             onDecided = { approved ->
                                 // Drop it straight away from the pending list; elsewhere refresh to show the new status.
@@ -220,7 +240,7 @@ fun RequestsTab(onChanged: () -> Unit = {}, userId: Int? = null) {
                                 else changed()
                             },
                             onFailed = ::changed,
-                        ) { RequestCard(r, onChanged = ::changed) }
+                        ) { RequestCard(r, onChanged = ::changed) } }
                     }
                 }
                 if (pages.loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
@@ -295,6 +315,13 @@ fun rememberMediaFor(r: JSONObject): JSONObject? {
     return d
 }
 
+/** Says whether a card is too narrow for large text: then the poster goes above the words, and the buttons lose their pictures. */
+@Composable
+private fun WithWidth(content: @Composable (narrow: Boolean) -> Unit) {
+    if (!bigText()) content(false)
+    else BoxWithConstraints { val narrow = maxWidth < 320.dp; Column { content(narrow) } }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = null) {
@@ -318,78 +345,83 @@ fun RequestCard(r: JSONObject, onChanged: () -> Unit, onTap: (() -> Unit)? = nul
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().clickable { if (onTap != null) onTap() else nav.openMedia(type, tmdbId) },
     ) {
-        Row(Modifier.padding(12.dp)) {
-            Box(Modifier.width(76.dp).aspectRatio(2f / 3f).clip(CtrlShapes.Poster).background(CtrlColors.Raised)) {
-                s.tmdb(d.str("posterPath"), "w185")?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        WithWidth { narrow ->
+            val poster = @Composable {
+                Box(Modifier.width(76.dp).aspectRatio(2f / 3f).clip(CtrlShapes.Poster).background(CtrlColors.Raised)) {
+                    s.tmdb(d.str("posterPath"), "w185")?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                }
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    d.str("title") ?: d.str("name") ?: stringResource(R.string.loading), style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    listOfNotNull(year(d.str("releaseDate") ?: d.str("firstAirDate")), if (type == "tv") App.str(R.string.series_2) else App.str(R.string.movie_2)).joinToString(App.str(R.string.list_separator)),
-                    style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (is4k) Pill("4K", MaterialTheme.colorScheme.tertiary)
-                    RequestPill(status)
-                    if (status == RequestStatus.Approved || status == RequestStatus.Completed) MediaStatusPill(avail)
-                }
-                val seasons = r.objs("seasons").map { it.int("seasonNumber") }.sorted()
-                if (type == "tv" && seasons.isNotEmpty()) {
+            val words = @Composable {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        stringResource(R.string.seasons_list, seasons.joinToString(", ")), style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        d.str("title") ?: d.str("name") ?: stringResource(R.string.loading), style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(by.str("avatar"), by.str("displayName") ?: "?", 20.dp)
-                    Spacer(Modifier.width(6.dp))
                     Text(
-                        stringResource(R.string.requested_by_time, by.str("displayName") ?: stringResource(R.string.someone), timeAgo(r.str("createdAt")).orEmpty()),
-                        style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clickable { nav.go("user/${by.int("id")}") },
+                        listOfNotNull(year(d.str("releaseDate") ?: d.str("firstAirDate")), if (type == "tv") App.str(R.string.series_2) else App.str(R.string.movie_2)).joinToString(App.str(R.string.list_separator)),
+                        style = CtrlType.Data, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                r.obj("modifiedBy")?.let { m ->
-                    if (status != RequestStatus.Pending) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (is4k) Pill("4K", MaterialTheme.colorScheme.tertiary)
+                        RequestPill(status)
+                        if (status == RequestStatus.Approved || status == RequestStatus.Completed) MediaStatusPill(avail)
+                    }
+                    val seasons = r.objs("seasons").map { it.int("seasonNumber") }.sorted()
+                    if (type == "tv" && seasons.isNotEmpty()) {
                         Text(
-                            stringResource(if (status == RequestStatus.Declined) R.string.declined_by else R.string.approved_by, m.str("displayName") ?: "?", timeAgo(r.str("updatedAt")) ?: ""),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            stringResource(R.string.seasons_list, seasons.joinToString(", ")), style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(by.str("avatar"), by.str("displayName") ?: "?", 20.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            stringResource(R.string.requested_by_time, by.str("displayName") ?: stringResource(R.string.someone), timeAgo(r.str("createdAt")).orEmpty()),
+                            style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clickable { nav.go("user/${by.int("id")}") },
+                        )
+                    }
+                    r.obj("modifiedBy")?.let { m ->
+                        if (status != RequestStatus.Pending) {
+                            Text(
+                                stringResource(if (status == RequestStatus.Declined) R.string.declined_by else R.string.approved_by, m.str("displayName") ?: "?", timeAgo(r.str("updatedAt")) ?: ""),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
-        }
-        val canEdit = status == RequestStatus.Pending && (manage || mine)
-        val canDelete = manage || (mine && status == RequestStatus.Pending)
-        if ((manage && (status == RequestStatus.Pending || status == RequestStatus.Failed)) || canEdit || canDelete) {
-            FlowRow(
-                Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (manage && status == RequestStatus.Pending) {
-                    FilledTonalButton(enabled = !act.busy, onClick = {
-                        act.run(App.str(R.string.approved), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/approve") }
-                    }) { Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.approve)) }
-                    OutlinedButton(enabled = !act.busy, onClick = {
-                        act.run(App.str(R.string.declined), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/decline") }
-                    }) { Icon(Icons.Outlined.Close, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.decline)) }
-                }
-                if (manage && status == RequestStatus.Failed) {
-                    FilledTonalButton(enabled = !act.busy, onClick = {
-                        act.run(App.str(R.string.retrying), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/retry") }
-                    }) { Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.retry)) }
-                }
-                if (canEdit && d != null) {
-                    OutlinedButton({ edit = true }) { Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.edit)) }
-                }
-                if (canDelete) {
-                    TextButton({ confirmDelete = true }) {
-                        Icon(Icons.Outlined.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                        Text(if (mine && status == RequestStatus.Pending && !manage) stringResource(R.string.cancel_request) else stringResource(R.string.lock_delete))
+            if (narrow) Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { poster(); words() }
+            else Row(Modifier.padding(12.dp)) { poster(); Spacer(Modifier.width(12.dp)); Box(Modifier.weight(1f)) { words() } }
+            val canEdit = status == RequestStatus.Pending && (manage || mine)
+            val canDelete = manage || (mine && status == RequestStatus.Pending)
+            if ((manage && (status == RequestStatus.Pending || status == RequestStatus.Failed)) || canEdit || canDelete) {
+                FlowRow(
+                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (manage && status == RequestStatus.Pending) {
+                        FilledTonalButton(enabled = !act.busy, onClick = {
+                            act.run(App.str(R.string.approved), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/approve") }
+                        }) { if (!narrow) { Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(stringResource(R.string.approve)) }
+                        OutlinedButton(enabled = !act.busy, onClick = {
+                            act.run(App.str(R.string.declined), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/decline") }
+                        }) { if (!narrow) { Icon(Icons.Outlined.Close, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(stringResource(R.string.decline)) }
+                    }
+                    if (manage && status == RequestStatus.Failed) {
+                        FilledTonalButton(enabled = !act.busy, onClick = {
+                            act.run(App.str(R.string.retrying), onOk = { onChanged() }) { App.api.post("/request/${r.int("id")}/retry") }
+                        }) { if (!narrow) { Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(stringResource(R.string.retry)) }
+                    }
+                    if (canEdit && d != null) {
+                        OutlinedButton({ edit = true }) { if (!narrow) { Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(stringResource(R.string.edit)) }
+                    }
+                    if (canDelete) {
+                        TextButton({ confirmDelete = true }) {
+                            if (!narrow) { Icon(Icons.Outlined.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+                            Text(if (mine && status == RequestStatus.Pending && !manage) stringResource(R.string.cancel_request) else stringResource(R.string.lock_delete))
+                        }
                     }
                 }
             }

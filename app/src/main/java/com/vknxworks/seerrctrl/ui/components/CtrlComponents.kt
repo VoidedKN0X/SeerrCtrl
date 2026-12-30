@@ -82,7 +82,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted, strong: Boolean = false) {
     Text(
         text, style = if (strong) CtrlType.LabelStrong else CtrlType.Label, color = color,
-        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier,
+        maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = modifier,
     )
 }
 
