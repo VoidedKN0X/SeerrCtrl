@@ -1,8 +1,10 @@
 package com.vknxworks.seerrctrl.ui.admin
 
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.vknxworks.seerrctrl.ui.DialogState
 import com.vknxworks.seerrctrl.ui.awaitOnScreen
+import com.vknxworks.seerrctrl.ui.keyboardOnItsSide
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -185,7 +190,7 @@ fun AdminSectionScreen(section: String) {
         section == "network" -> SettingsForm(stringResource(R.string.network), "/settings/network", networkSpec)
         section == "mediaserver" -> MediaServerSettings()
         section == "metadata" -> SettingsForm(stringResource(R.string.metadata), "/settings/metadatas", FormSpec(), method = "PUT")
-        section == "tautulli" -> SettingsForm(stringResource(R.string.tautulli), "/settings/tautulli", FormSpec(labels = mapOf("urlBase" to App.str(R.string.url_base), "externalUrl" to App.str(R.string.external_url))))
+        section == "tautulli" -> SettingsForm(stringResource(R.string.tautulli), "/settings/tautulli", FormSpec(labels = mapOf("urlBase" to App.str(R.string.url_base), "externalUrl" to App.str(R.string.external_url)), types = mapOf("port" to "int")))
         section == "services" -> ServicesScreen()
         section.startsWith("service:") -> {
             val (_, kind, id) = section.split(':').let { Triple(it[0], it.getOrElse(1) { "radarr" }, it.getOrElse(2) { "new" }) }
@@ -249,11 +254,11 @@ private fun SettingsForm(
     val load = rememberLoad(path) { App.api.obj(path) }
     var askNewKey by rememberSaveable { mutableStateOf(false) }
     var shown by remember { mutableStateOf<FormState?>(null) }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(title, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(title, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
             LaunchedEffect(state) { shown = state }
-            Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(8.dp))
                 JsonFields(state, spec.copy(hide = spec.hide + hideKeys))
                 extra(state)
@@ -262,7 +267,7 @@ private fun SettingsForm(
                         OutlinedButton({ askNewKey = true }, enabled = !act.busy) { Text(stringResource(R.string.regenerate_api_key)) }
                     }
                     Button(
-                        enabled = state.dirty && !act.busy,
+                        enabled = state.dirty && state.complete && !act.busy,
                         onClick = {
                             act.run(App.str(R.string.saved), onOk = { state.saved(); try { App.session.refresh() } catch (_: Exception) {} }) {
                                 // Seerr refuses its own API key in the general settings ("read-only"), and keeps what isn't sent.
@@ -307,7 +312,7 @@ private fun UsersSettings() {
         // Both are saved whole: unknown may not become "no permissions" or "no limit".
         App.api.obj("/settings/main").also { if (it.longOrNull("defaultPermissions") == null || it.obj("defaultQuotas") == null) error(App.str(R.string.answer_unreadable)) }
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { main ->
             val subset = remember(main) {
                 val q = main.obj("defaultQuotas") ?: JSONObject()
@@ -323,7 +328,7 @@ private fun UsersSettings() {
             }
             val state = remember(subset) { FormState(subset) }
             var perms by remember(main) { mutableStateOf(main.long("defaultPermissions")) }
-            Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 JsonFields(
                     state,
                     FormSpec(
@@ -340,7 +345,7 @@ private fun UsersSettings() {
                 Box(Modifier.padding(horizontal = 8.dp)) { PermissionEditor(perms) { perms = it } }
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
                     Button(
-                        enabled = (state.dirty || perms != main.long("defaultPermissions")) && !act.busy,
+                        enabled = (state.dirty || perms != main.long("defaultPermissions")) && state.complete && !act.busy,
                         onClick = {
                             act.run(App.str(R.string.saved), onOk = { state.saved(); load.reload(silent = true) }) {
                                 // Only what this page shows: Seerr keeps the rest.
@@ -391,10 +396,10 @@ private fun MediaServerSettings() {
         }
     }
 
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(ms.label, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(ms.label, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
-            Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 SheetHeader(stringResource(R.string.connection))
                 JsonFields(
                     state,
@@ -406,7 +411,7 @@ private fun MediaServerSettings() {
                     ),
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-                    Button(enabled = state.dirty && !act.busy, onClick = {
+                    Button(enabled = state.dirty && state.complete && !act.busy, onClick = {
                         act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post("/settings/$key", state.obj.without(MediaLibraries.NOT_SENT)) }
                     }) { Text(stringResource(R.string.save_connection)) }
                 }
@@ -515,7 +520,7 @@ private fun ServiceEditor(kind: String, id: Int?) {
     var confirmDelete by remember { mutableStateOf(false) }
 
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = {
-        BackBar(if (id == null) stringResource(R.string.add_server, label) else stringResource(R.string.edit_server, label), { nav.back() }) {
+        if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(if (id == null) stringResource(R.string.add_server, label) else stringResource(R.string.edit_server, label), { nav.back() }) {
             if (id != null) IconButton({ confirmDelete = true }) { Icon(Icons.Outlined.Delete, stringResource(R.string.lock_delete)) }
         }
     }) { pad ->
@@ -542,7 +547,7 @@ private fun ServiceEditor(kind: String, id: Int?) {
                     if (state.get(nameKey) != name) state.set(nameKey, name)
                 }
             }
-            Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 JsonFields(
                     state,
                     FormSpec(
@@ -568,14 +573,14 @@ private fun ServiceEditor(kind: String, id: Int?) {
                     )
                 }
                 FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(enabled = !act.busy, onClick = {
+                    OutlinedButton(enabled = state.complete && !act.busy, onClick = {
                         act.run(App.str(R.string.connected_to, label)) {
                             val res = App.api.post("/settings/$kind/test", state.obj.without(listOf("id"))) as? JSONObject ?: JSONObject()
                             test = res
                             res.str("urlBase")?.let { if (state.get("baseUrl")?.toString().isNullOrEmpty()) state.set("baseUrl", it) }
                         }
                     }) { Text(stringResource(R.string.test)) }
-                    Button(enabled = !act.busy && (state.dirty || id == null), onClick = {
+                    Button(enabled = state.complete && !act.busy && (state.dirty || id == null), onClick = {
                         act.run(App.str(R.string.saved), onOk = { closeScreen() }) {
                             // The number is in the address; in the body Seerr refuses it ("read-only").
                             val body = state.obj.without(listOf("id"))
@@ -642,10 +647,10 @@ private fun NotificationAgentScreen(agent: String) {
     val name = agents.firstOrNull { it.first == agent }?.second ?: agent
     val path = "/settings/notifications/$agent"
     val load = rememberLoad(path) { App.api.obj(path) }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(name, { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(name, { nav.back() }) }) { pad ->
         Loaded(load, Modifier.padding(pad)) { data ->
             val state = remember(data) { FormState(data) }
-            Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 JsonFields(
                     state,
                     FormSpec(
@@ -673,8 +678,8 @@ private fun NotificationAgentScreen(agent: String) {
                     }
                 }
                 FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(enabled = !act.busy, onClick = { act.run(App.str(R.string.test_notification_sent)) { App.api.post("$path/test", state.obj) } }) { Text(stringResource(R.string.send_test)) }
-                    Button(enabled = state.dirty && !act.busy, onClick = { act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post(path, state.obj) } }) { Text(stringResource(R.string.save)) }
+                    OutlinedButton(enabled = state.complete && !act.busy, onClick = { act.run(App.str(R.string.test_notification_sent)) { App.api.post("$path/test", state.obj) } }) { Text(stringResource(R.string.send_test)) }
+                    Button(enabled = state.dirty && state.complete && !act.busy, onClick = { act.run(App.str(R.string.saved), onOk = { state.saved() }) { App.api.post(path, state.obj) } }) { Text(stringResource(R.string.save)) }
                 }
                 Spacer(Modifier.height(48.dp))
             }
@@ -795,7 +800,7 @@ private fun DiscoverSlidersScreen() {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     com.vknxworks.seerrctrl.ui.Dropdown(stringResource(R.string.type), (13..21).map { it.toString() to (sliderNames[it] ?: "") }, type) { type = it }
                     OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.title)) }, singleLine = true, enabled = !act.busy)
-                    OutlinedTextField(data, { data = it }, label = { Text(hints[type] ?: stringResource(R.string.value)) }, singleLine = true, enabled = !act.busy)
+                    OutlinedTextField(data, { data = it }, label = { Text(hints[type] ?: stringResource(R.string.value)) }, singleLine = true, enabled = !act.busy, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
                     Text(stringResource(R.string.ids_are_tmdb_ids_find_them_in_the), style = MaterialTheme.typography.bodySmall)
                     DialogState(act, refused)
                 }
@@ -895,7 +900,7 @@ private fun JobsScreen() {
             title = { Text(j.str("name") ?: stringResource(R.string.schedule)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(cron, { cron = it }, label = { Text(stringResource(R.string.cron_schedule)) }, singleLine = true, enabled = !act.busy)
+                    OutlinedTextField(cron, { cron = it }, label = { Text(stringResource(R.string.cron_schedule)) }, singleLine = true, enabled = !act.busy, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
                     Text(stringResource(R.string.six_fields_second_minute_hour_day), style = MaterialTheme.typography.bodySmall)
                     DialogState(act, refused)
                 }
@@ -929,7 +934,7 @@ private fun LogsScreen() {
         // Older servers answer with the list, newer ones with a page of it.
         (answer as? JSONArray)?.objects() ?: (answer as? JSONObject).objs("results")
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.logs), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(stringResource(R.string.logs), { nav.back() }) { IconButton({ reload++ }) { Icon(Icons.Outlined.Sync, stringResource(R.string.refresh)) } } }) { pad ->
         Column(Modifier.padding(pad)) {
             OutlinedTextField(
                 search, { search = it }, placeholder = { Text(stringResource(R.string.search_logs)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
@@ -1080,7 +1085,7 @@ private fun OverrideRulesScreen() {
                         onOk = { if (editing === r) editing = null; reload++ },
                         onRefused = { if (editing === r) refused = it else act.say(it) },
                     ) { App.api.put("/overrideRule/${r.int("id")}", state.obj) }
-                }, enabled = !act.busy) { Text(stringResource(R.string.save)) }
+                }, enabled = state.complete && !act.busy) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton({ editing = null }) { Text(stringResource(R.string.lock_cancel)) } },
         )

@@ -1,5 +1,6 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -36,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -133,10 +135,10 @@ fun DiscoverFilterSheet(tv: Boolean, current: Map<String, Any?>, onDismiss: () -
             }
 
             Label(stringResource(R.string.runtime_min, runtime.start.toInt(), runtime.endInclusive.toInt()))
-            RangeSlider(runtime, { runtime = it }, valueRange = 0f..400f, steps = 39)
+            RangeSlider(runtime, { runtime = it }, valueRange = 0f..400f, steps = 39, modifier = Modifier.edgeToItself())
 
             Label(stringResource(R.string.tmdb_rating, "%.1f".format(rating.start), "%.1f".format(rating.endInclusive)))
-            RangeSlider(rating, { rating = it }, valueRange = 0f..10f, steps = 19)
+            RangeSlider(rating, { rating = it }, valueRange = 0f..10f, steps = 19, modifier = Modifier.edgeToItself())
 
             OutlinedTextField(
                 minVotes, { minVotes = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.minimum_number_of_votes)) }, singleLine = true,
@@ -214,4 +216,12 @@ fun Dropdown(label: String, options: List<Pair<String, String>>, selected: Strin
             options.forEach { (v, l) -> CtrlMenuItem(text = { Text(l) }, onClick = { onSelect(v); open = false }) }
         }
     }
+}
+
+/**
+ * Keeps Android's Back gesture off a slider that starts near the edge. A handle at its end sticks out
+ * of the slider, so the strip is wider than the slider itself.
+ */
+private fun Modifier.edgeToItself(): Modifier = systemGestureExclusion { c ->
+    Rect(-c.size.width / 4f, 0f, c.size.width * 1.25f, c.size.height.toFloat())
 }

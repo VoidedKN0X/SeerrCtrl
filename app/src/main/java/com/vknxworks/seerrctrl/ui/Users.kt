@@ -1,4 +1,5 @@
 package com.vknxworks.seerrctrl.ui
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -213,7 +214,7 @@ fun BlocklistScreen() {
         delay(if (search.isEmpty()) 0 else 350)
         App.api.obj("/blocklist", mapOf("take" to 100, "search" to search.ifBlank { null })).objs("results")
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(stringResource(R.string.blocklist), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(stringResource(R.string.blocklist), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad)) {
             OutlinedTextField(
                 search, { search = it }, placeholder = { Text(stringResource(R.string.search_blocklist)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
@@ -298,6 +299,8 @@ fun UsersScreen() {
                 BackBar(pluralStringResource(R.plurals.users_selected, selected.size, selected.size), { selected.clear() }) {
                     TextButton({ dialog = "perms" }) { Text(stringResource(R.string.edit_permissions)) }
                 }
+            } else if (keyboardOnItsSide()) {
+                Spacer(Modifier.statusBarsPadding())
             } else {
                 BackBar(stringResource(R.string.users), { nav.back() }, subtitle = if (total >= 0) pluralStringResource(R.plurals.users_count, total, total) else null) {
                     Box {
@@ -424,7 +427,7 @@ private fun CreateUserDialog(onDismiss: () -> Unit, onDone: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 NoAutofill() // Someone else's new password isn't a login to save in a password manager.
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.display_name)) }, singleLine = true)
-                OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+                OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
                 OutlinedTextField(
                     password, { password = it }, label = { Text(if (emailOn) stringResource(R.string.password_blank_email_them_one) else stringResource(R.string.password)) },
                     singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = PasswordKeyboard,
@@ -536,9 +539,9 @@ fun UserSettingsScreen(id: Int) {
         if (!self && s.can(Perm.MANAGE_USERS) && id != 1 || self) add(App.str(R.string.permissions))
     }
     var tab by remember { mutableIntStateOf(0) }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(if (self) stringResource(R.string.you_account_settings) else stringResource(R.string.user_settings), { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            PrimaryScrollableTabRow(tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) }) } }
+            if (!keyboardOnItsSide()) PrimaryScrollableTabRow(tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, t -> Tab(i == tab, { tab = i }, text = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) }) } }
             when (tabs[tab]) {
                 App.str(R.string.general) -> GeneralSettings(id)
                 App.str(R.string.password) -> PasswordSettings(id, self)
@@ -552,7 +555,7 @@ fun UserSettingsScreen(id: Int) {
 @Composable
 private fun SaveBar(state: FormState, busy: Boolean, valid: Boolean = true, onSave: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
-        com.vknxworks.seerrctrl.ui.components.Button(onSave, enabled = state.dirty && !busy && valid) {
+        com.vknxworks.seerrctrl.ui.components.Button(onSave, enabled = state.dirty && state.complete && !busy && valid) {
             if (busy) CircularProgressIndicator(Modifier.width(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.save_changes))
         }
     }
@@ -579,7 +582,7 @@ private fun GeneralSettings(id: Int) {
             if (!canQuota) addAll(listOf("movieQuotaLimit", "movieQuotaDays", "tvQuotaLimit", "tvQuotaDays"))
             if (s.mediaServer != MediaServer.Plex) addAll(listOf("watchlistSyncMovies", "watchlistSyncTv"))
         }
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.padding(4.dp))
             JsonFields(
                 state,
@@ -626,7 +629,7 @@ private fun PasswordSettings(id: Int, self: Boolean) {
     var new1 by remember { mutableStateOf("") }
     var new2 by remember { mutableStateOf("") }
     Loaded(load) { has ->
-        Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 if (has) stringResource(R.string.change_the_password_used_for_signing) else stringResource(R.string.this_account_has_no_seerr_password),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -676,7 +679,7 @@ private fun NotificationSettings(id: Int) {
             if (n.bool("webPushEnabled")) add("webpush" to App.str(R.string.web_push))
         }
         var agent by remember { mutableIntStateOf(0) }
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState())) {
             Text(
                 stringResource(R.string.agents_your_server_has_turned_on_and),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp),

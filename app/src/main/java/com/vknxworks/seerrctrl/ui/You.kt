@@ -1,6 +1,12 @@
 package com.vknxworks.seerrctrl.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.seerrctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -145,12 +151,19 @@ fun ProfileButton() {
     }
 }
 
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the search field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+
 /**
  * Header of the main tabs in the Signal look: the SEERR/CTRL wordmark and the profile picture on top, then
  * the tab's name as a big headline.
  */
 @Composable
 fun TabTitle(title: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {
+    if (keyboardOnItsSide()) return Spacer(Modifier.statusBarsPadding())
     Column(modifier.fillMaxWidth()) {
         CtrlTopBar(stringResource(R.string.wordmark_name)) {
             trailing()

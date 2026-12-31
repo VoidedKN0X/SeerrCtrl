@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,7 +64,13 @@ class FormState(initial: JSONObject) {
     var dirty by mutableStateOf(false)
         private set
 
-    fun reset(o: JSONObject) { obj = o.deepCopy(); version++; dirty = false }
+    fun reset(o: JSONObject) { obj = o.deepCopy(); version++; dirty = false; unfinished.clear() }
+
+    /** Fields whose text can't be saved: an emptied port, a lone minus. What the server has stays in [obj] meanwhile. */
+    private val unfinished = mutableStateMapOf<String, Boolean>()
+    val complete: Boolean get() = unfinished.isEmpty()
+
+    fun unfinished(path: String) { unfinished[path] = true }
 
     fun get(path: String): Any? {
         var cur: Any? = obj
@@ -78,6 +85,7 @@ class FormState(initial: JSONObject) {
             cur = cur.optJSONObject(p) ?: JSONObject().also { cur.put(p, it) }
         }
         cur.put(parts.last(), value ?: JSONObject.NULL)
+        unfinished.remove(path)
         version++; dirty = true
     }
 
@@ -96,7 +104,7 @@ class FormState(initial: JSONObject) {
  * Keys whose values are credentials: passwords (SMTP authPass), API keys, tokens (Telegram botAPI), and
  * webhook URLs that embed a token (Discord/Slack webhookUrl). Masked until "show" is tapped.
  */
-private val SECRET = Regex("(?i)(pass|password|secret|token|apikey|api_key|botapi|key$|webhook_?url|authheader|authuser|privatekey)")
+private val SECRET = Regex("(?i)((?<!by)pass|password|secret|token|apikey|api_key|botapi|key$|webhook_?url|authheader|authuser|privatekey)")
 
 /** Renders every field of [state] (or of the nested object at [prefix]) as inputs. */
 @Composable
@@ -161,10 +169,11 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
             } else {
                 val numeric = value.length() > 0 && value.opt(0) is Number || forced == "intlist"
                 val text = (0 until value.length()).joinToString(", ") { value.opt(it).toString() }
-                TextInput(label, help, text, ro, multiline = false, secret = false, number = false) { t ->
-                    val parts = t.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-                    state.set(path, JSONArray(if (numeric) parts.mapNotNull { it.toLongOrNull() } else parts))
-                }
+                TypedInput(
+                    state, path, label, help, text, ro, number = false,
+                    taken = { !numeric || TypedNumbers.mayBeList(it) },
+                    worth = { if (numeric) TypedNumbers.list(it) else TypedNumbers.words(it) },
+                ) { state.set(path, JSONArray(it)) }
             }
         }
         value is Number || forced == "int" || forced == "number" -> {
@@ -173,9 +182,12 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
                 is Double -> if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
                 else -> value.toString()
             }
-            TextInput(label, help, text, ro, multiline = false, secret = false, number = true) { t ->
-                state.set(path, if (t.isBlank()) null else t.toLongOrNull() ?: t.toDoubleOrNull())
-            }
+            // Only a number that is known to be optional may be left empty.
+            TypedInput(
+                state, path, label, help, text, ro, number = true,
+                taken = TypedNumbers::mayBeOne, worth = TypedNumbers::one,
+                finished = { TypedNumbers.one(it) != null || it.isEmpty() && forced != null },
+            ) { state.set(path, it) }
         }
         else -> {
             TextInput(
@@ -183,6 +195,7 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
                 multiline = path in spec.multiline || key in spec.multiline,
                 secret = SECRET.containsMatchIn(key) && !key.contains("Enabled") && !key.endsWith("Id"),
                 number = false,
+                email = key.contains("email", ignoreCase = true),
             ) { state.set(path, it) }
         }
     }
@@ -193,17 +206,39 @@ private fun HelpText(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
 }
 
+/**
+ * A field whose value isn't its text. The text stands as it was typed until the value changes from elsewhere.
+ * One that isn't [finished] is marked, and nothing can be saved until it is.
+ */
+@Composable
+private fun <T> TypedInput(
+    state: FormState, path: String, label: String, help: String?, value: String, readOnly: Boolean, number: Boolean,
+    taken: (String) -> Boolean, worth: (String) -> T, finished: (String) -> Boolean = { true }, onChange: (T) -> Unit,
+) {
+    var typed by remember(state) { mutableStateOf<String?>(null) }
+    var sent by remember(state) { mutableStateOf(worth(value)) }
+    if (sent != worth(value)) { typed = null; sent = worth(value) } // changed from elsewhere
+    val text = typed ?: value
+    TextInput(label, help, text, readOnly, multiline = false, secret = false, number = number, wrong = typed != null && !finished(text)) { t ->
+        val line = t.trimStart().let { if (number) it.trimEnd() else it.replace('\n', ' ') }
+        if (taken(line)) {
+            typed = line
+            if (finished(line)) { sent = worth(line); onChange(worth(line)) } else state.unfinished(path)
+        }
+    }
+}
+
 @Composable
 private fun TextInput(
     label: String, help: String?, value: String, readOnly: Boolean,
-    multiline: Boolean, secret: Boolean, number: Boolean, onChange: (String) -> Unit,
+    multiline: Boolean, secret: Boolean, number: Boolean, wrong: Boolean = false, email: Boolean = false, onChange: (String) -> Unit,
 ) {
     var show by remember { mutableStateOf(false) }
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         NoAutofill(enabled = secret) // A service's API key isn't a login to save in a password manager.
         OutlinedTextField(
-            value = value, onValueChange = onChange, label = { Text(label) }, readOnly = readOnly, enabled = !readOnly,
+            value = value, onValueChange = onChange, label = { Text(label) }, readOnly = readOnly, enabled = !readOnly, isError = wrong,
             singleLine = !multiline, minLines = if (multiline) 3 else 1,
             visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = if (secret) ({
@@ -219,9 +254,11 @@ private fun TextInput(
                 keyboardType = when {
                     number -> KeyboardType.Number
                     secret -> KeyboardType.Password
+                    email -> KeyboardType.Email
                     else -> KeyboardType.Text
                 },
-                autoCorrectEnabled = !secret,
+                // Addresses, names and codes: the keyboard mustn't turn them into words it knows.
+                autoCorrectEnabled = false,
             ),
             modifier = Modifier.fillMaxWidth(),
         )

@@ -2,6 +2,21 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.11 (2026-12-31)
+
+Checked before this release was published, with a made-up Seerr server that refuses a port sent as text, test builds shrunk like the released ones, and without a crash. **On a Samsung Galaxy S9:** in the settings of a Radarr server, tag IDs typed one key after another (1,2 arrived as 1 and 2; 1.20.10 sent 12), the port emptied and typed again, the other text fields without the API key, and every switch, all saved and still there after a restart; the same for the network settings, the Jellyfin connection, and a user's name and email; the sliders of the filters dragged from the edge, which closed the filters before; and the update from 1.20.10 with the app lock on, where the PIN and the sign-in stayed, a wrong PIN, another PIN, the lock off and on again, and the lock page on its side in German with the largest text. **On an Android emulator:** tag IDs and the port too; Save with an empty port, which sends nothing; a letter typed in a number field, which isn't taken; a timeout, a number below zero and a limit for requests, set and taken away again; a proxy's user name and password; the API key of a Radarr server; the lowest field of the pages of the settings, of the filters and of the questions, with the keyboard open, upright, and on its side also with the largest text; and SeerrCtrl's own settings saved to a file and restored. **Not tried:** a real Seerr server.
+
+### Fixed
+- **Several tag IDs typed for a Radarr or Sonarr server were saved as one. Please look at the tag IDs of each server once.** The comma disappeared while you typed, so that 1,2 was saved as 12. This was so in every version since 1.0.0, for "Tag IDs" and "Anime tag IDs". SeerrCtrl can't tell which ones went wrong; those that weren't changed in SeerrCtrl aren't affected.
+- **A number in the server's settings, such as a port, can be emptied and typed again.** The keyboard closed as soon as the field was empty, and what you typed next was sent as text instead of a number. Also since 1.0.0. Now a number that is missing is marked, and nothing can be saved until it is there. A letter no longer empties the field.
+- **Addresses and codes in the settings stay as you type them.** The phone's keyboard could correct them like words: on a Galaxy S9 it changed the end of an email address.
+- "Bypass proxy for addresses" can be read. It was hidden like a password.
+- **The lowest fields of the settings can be read while you type in them.** In a user's settings and in the server's settings, such as those of Radarr, they were hidden by the keyboard.
+- **Typing in the settings on a phone on its side.** In a user's settings nothing of the field was left above the keyboard. The title and the tabs make way now while the keyboard is open.
+- **Searching on a phone on its side.** The search field stood partly behind the keyboard. The page's title makes way now while the keyboard is open.
+- **The sliders in the filters can be moved from the edge.** With Android's Back gesture on, dragging the left handle of Runtime or TMDB rating closed the filters.
+- With the keyboard open on a phone on its side, the buttons of a question come right after its field, one swipe away. They stood behind the keyboard.
+
 ## v1.20.10 (2026-12-30)
 
 Checked before this release was published, with a made-up Seerr server and test builds shrunk like the released ones. **On a Samsung Galaxy S9:** a newer session that came while the lock went off, in test copies that wait six seconds there (1.20.9 lost the sign-in, 1.20.10 kept it); a phone where 1.20.9 had lost it, updated to 1.20.10, where it asked to sign in again, and signing in worked. **On the S9 and an Android emulator:** the update from 1.20.9 with the app lock on, where the PIN and the sign-in stayed; a wrong PIN; the lock off and on again; and notifications off and on with the lock on, each with a restart. In those sessions the phone's log had no crash of SeerrCtrl. **Not tried:** a real Seerr server.
