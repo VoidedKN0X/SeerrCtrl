@@ -2,6 +2,16 @@
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.12 (2027-01-01)
+
+Checked before this release was published, with a made-up Seerr server, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 1.20.11 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the filters under "Discover", in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Also there, each read from what the server received: a user for the mail server, which was empty before, Tautulli's address and port, and a new Sonarr server, tested and saved. Not tried: a real Seerr server and a real fingerprint.
+
+### Fixed
+- **Settings that are still empty on the server can be filled in.** Seerr leaves some out of its answer as long as nothing is there, such as the user and password of the mail server, or the user of ntfy. SeerrCtrl didn't show those, or only as text you couldn't change. The port and the other fields for Tautulli stay a number or a text now when they were empty.
+- **A new Sonarr server can be added.** SeerrCtrl sent an empty language profile with it, which Seerr refuses.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. SeerrCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v1.20.11 (2026-12-31)
 
 Checked before this release was published, with a made-up Seerr server that refuses a port sent as text, test builds shrunk like the released ones, and without a crash. **On a Samsung Galaxy S9:** in the settings of a Radarr server, tag IDs typed one key after another (1,2 arrived as 1 and 2; 1.20.10 sent 12), the port emptied and typed again, the other text fields without the API key, and every switch, all saved and still there after a restart; the same for the network settings, the Jellyfin connection, and a user's name and email; the sliders of the filters dragged from the edge, which closed the filters before; and the update from 1.20.10 with the app lock on, where the PIN and the sign-in stayed, a wrong PIN, another PIN, the lock off and on again, and the lock page on its side in German with the largest text. **On an Android emulator:** tag IDs and the port too; Save with an empty port, which sends nothing; a letter typed in a number field, which isn't taken; a timeout, a number below zero and a limit for requests, set and taken away again; a proxy's user name and password; the API key of a Radarr server; the lowest field of the pages of the settings, of the filters and of the questions, with the keyboard open, upright, and on its side also with the largest text; and SeerrCtrl's own settings saved to a file and restored. **Not tried:** a real Seerr server.
