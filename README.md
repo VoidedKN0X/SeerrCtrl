@@ -31,6 +31,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Notifications** when your requests are approved, declined, failed or available and when issues get replies; managers also get new requests with Approve/Decline buttons, and new issues
 - **Instant notifications with ntfy** (UnifiedPush): Seerr's webhook wakes the app straight away, set up for you or by hand from the app, with background checks as the fallback
 - **Open in ArrCtrl** from movie and series pages, when ArrCtrl is installed
+- **Play in JellyCtrl**: an available movie on a Jellyfin server opens in JellyCtrl, when that app is installed
 - **Upcoming calendar** for your requests and watchlist, plus your **Watchlist** and **Profile** (your requests, quota and stats)
 - **Issues**: report, comment and resolve
 - **Notification preferences per user** (your own under Account settings, anyone's for admins): which events reach each person by e-mail, Discord, Pushbullet, Pushover, Telegram and web push, with their own tokens, chat IDs and Discord user IDs
@@ -151,6 +152,8 @@ Nothing is backed up: SeerrCtrl is left out of Android's cloud backup and its ph
 ## Security
 
 Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/SeerrCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
+**Certificate authorities:** SeerrCtrl checks your server's certificate with Android's own list and the ones you installed yourself in Android's settings, so a server with its own certificate authority works too. Only install a certificate authority you trust.
 
 ## How SeerrCtrl is made
 
