@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -379,7 +384,7 @@ fun ModalBottomSheet(
 ) {
     M3ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = panelTop().then(modifier),
         sheetState = sheetState,
         shape = SheetShape,
         containerColor = CtrlColors.Surface,
@@ -479,3 +484,10 @@ fun CtrlMenuItem(
         ),
     )
 }
+
+/**
+ * The room above a panel. Without it, a panel pads its own top by how near it is to the edge, which changes its height,
+ * which moves it again: one that is almost as tall as the screen never came to rest, and didn't react to taps any more.
+ */
+@Composable
+fun panelTop(): Modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
