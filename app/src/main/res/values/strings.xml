@@ -1125,6 +1125,10 @@
     <string name="error_change_redirected">Not carried out: the server sent this change on to another address (%1$s). Check the server address in SeerrCtrl.</string>
     <string name="sign_in_with_username_and_password">Sign in with username and password</string>
     <string name="sign_in_with_an_access_token">Sign in with an access token</string>
+    <string name="notification_role_id">Notification role ID</string>
+    <string name="notification_language">Notification language</string>
+    <string name="use_the_recipient_s_language">Use the recipient\'s language</string>
+    <string name="use_the_public_seerr_logo">Use the public Seerr logo</string>
     <string name="pushbullet_access_token">Pushbullet access token</string>
     <string name="pushover_application_token">Pushover application token</string>
     <string name="pushover_user_key">Pushover user key</string>

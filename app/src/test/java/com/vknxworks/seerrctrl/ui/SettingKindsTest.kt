@@ -47,6 +47,15 @@ class SettingKindsTest {
         assertEquals(2, SettingKinds.serviceBody(JSONObject("""{"activeLanguageProfileId":2}""")).getInt("activeLanguageProfileId"))
     }
 
+    @Test fun aSwitchAnOlderServerEntryLacksIsOnlySentWhenTouched() {
+        for (k in SettingKinds.LATER_SWITCHES) assertEquals(k, SettingKind.SWITCH, SettingKinds.of(k, null, null))
+        val s = FormState(JSONObject("""{"id":0,"name":"Radarr","port":7878}"""))
+        s.put("name", "Films")
+        assertEquals(setOf("name", "port"), SettingKinds.serviceBody(s.obj).keys().asSequence().toSet())
+        s.set("preventSearch", true)
+        assertEquals(setOf("name", "port", "preventSearch"), SettingKinds.serviceBody(s.obj).keys().asSequence().toSet())
+    }
+
     @Test fun agentsOfferWhatTheServerKnows() {
         for ((v, thread, variables) in listOf(Triple("3.4.0", true, true), Triple("3.3.1", false, true), Triple("v3.0.0", false, true), Triple("2.7.3", false, false), Triple("develop-abc", true, true), Triple("", false, false))) {
             assertEquals(v, thread, "options.webhookThreadId" in SettingKinds.agentAlso("discord", v))

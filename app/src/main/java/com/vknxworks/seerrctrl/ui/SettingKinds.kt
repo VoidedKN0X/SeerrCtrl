@@ -7,11 +7,14 @@ import org.json.JSONObject
 internal enum class SettingKind { SWITCH, GROUP, LIST, NUMBER, TEXT, UNSET }
 
 internal object SettingKinds {
+    /** Switches of a Radarr or Sonarr server that an older Seerr didn't have yet. */
+    val LATER_SWITCHES = listOf("syncEnabled", "preventSearch", "tagRequests")
+
     /** Seerr's settings that are always a number: shown as one even when the server holds nothing, or a text, there. (A number that may be left empty is named "int" by its screen.) */
     private val NUMBERS = setOf("port", "smtpPort", "priority", "blocklistedTagsLimit", "apiRequestTimeout", "forceMinTtl", "forceMaxTtl")
 
     /** Seerr's settings that are on or off and may hold nothing. */
-    private val SWITCHES = setOf("useSsl", "supportVariables", "authMethodUsernamePassword", "authMethodToken")
+    private val SWITCHES = setOf("useSsl", "supportVariables", "authMethodUsernamePassword", "authMethodToken") + LATER_SWITCHES
 
     /** Seerr's settings that are a text. */
     private val TEXTS = setOf(

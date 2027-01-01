@@ -567,7 +567,8 @@ private fun ServiceEditor(kind: String, id: Int?) {
                             "activeLanguageProfileId" to "int", "activeAnimeLanguageProfileId" to "int"),
                         choices = choices,
                         order = listOf("name", "hostname", "port", "useSsl", "apiKey", "baseUrl", "is4k", "isDefault"),
-                        also = listOf("baseUrl", "externalUrl") + if (kind == "sonarr") listOf("activeAnimeProfileId", "activeAnimeDirectory", "activeLanguageProfileId", "activeAnimeLanguageProfileId", "animeTags") else emptyList(),
+                        // (Seerr doesn't add the switches to a server that was set up before it had them.)
+                        also = listOf("baseUrl", "externalUrl") + SettingKinds.LATER_SWITCHES + if (kind == "sonarr") listOf("activeAnimeProfileId", "activeAnimeDirectory", "activeLanguageProfileId", "activeAnimeLanguageProfileId", "animeTags") else emptyList(),
                     ),
                 )
                 t?.objs("tags")?.takeIf { it.isNotEmpty() }?.let { tags ->
@@ -671,7 +672,9 @@ private fun NotificationAgentScreen(agent: String) {
                             "messageThreadId" to App.str(R.string.thread_id), "supportVariables" to App.str(R.string.support_url_variables), "priority" to App.str(R.string.priority),
                             "sound" to App.str(R.string.sound), "url" to App.str(R.string.server_url), "token" to App.str(if (agent == "ntfy") R.string.access_token else R.string.application_token), "topic" to App.str(R.string.topic),
                             "webhookThreadId" to App.str(R.string.thread_id), "username" to App.str(R.string.user), "password" to App.str(R.string.password),
-                            "authMethodUsernamePassword" to App.str(R.string.sign_in_with_username_and_password), "authMethodToken" to App.str(R.string.sign_in_with_an_access_token)),
+                            "authMethodUsernamePassword" to App.str(R.string.sign_in_with_username_and_password), "authMethodToken" to App.str(R.string.sign_in_with_an_access_token),
+                            "webhookRoleId" to App.str(R.string.notification_role_id), "locale" to App.str(R.string.notification_language),
+                            "useUserLocale" to App.str(R.string.use_the_recipient_s_language), "usePublicLogo" to App.str(R.string.use_the_public_seerr_logo)),
                         multiline = setOf("pgpPrivateKey", "jsonPayload"),
                         also = SettingKinds.agentAlso(agent, version),
                     ),

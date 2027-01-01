@@ -1068,6 +1068,10 @@
     <string name="error_change_redirected">Niet uitgevoerd: de server stuurde deze wijziging door naar een ander adres (%1$s). Controleer het serveradres in SeerrCtrl.</string>
     <string name="sign_in_with_username_and_password">Aanmelden met gebruikersnaam en wachtwoord</string>
     <string name="sign_in_with_an_access_token">Aanmelden met een toegangstoken</string>
+    <string name="notification_role_id">Rol-ID voor meldingen</string>
+    <string name="notification_language">Taal van de meldingen</string>
+    <string name="use_the_recipient_s_language">Taal van de ontvanger gebruiken</string>
+    <string name="use_the_public_seerr_logo">Openbaar Seerr-logo gebruiken</string>
     <string name="pushbullet_access_token">Pushbullet-toegangstoken</string>
     <string name="pushover_application_token">Pushover-toepassingstoken</string>
     <string name="pushover_user_key">Pushover-gebruikerssleutel</string>

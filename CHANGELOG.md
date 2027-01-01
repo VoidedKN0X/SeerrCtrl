@@ -4,11 +4,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.12 (2027-01-01)
 
-Checked before this release was published, with a made-up Seerr server, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 1.20.11 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the filters under "Discover", in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Also there, each read from what the server received: a user for the mail server, which was empty before, Tautulli's address and port, and a new Sonarr server, tested and saved. Not tried: a real Seerr server and a real fingerprint.
+Checked before this release was published, with a made-up Seerr server, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 1.20.11 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the filters under "Discover", in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Also there, each read from what the server received: a user for the mail server, which was empty before, Tautulli's address and port, and a new Sonarr server, tested and saved; and a Radarr server from an older Seerr, saved with a new name, and with one of its missing switches turned on. Not tried: a real Seerr server and a real fingerprint.
 
 ### Fixed
 - **Settings that are still empty on the server can be filled in.** Seerr leaves some out of its answer as long as nothing is there, such as the user and password of the mail server, or the user of ntfy. SeerrCtrl didn't show those, or only as text you couldn't change. The port and the other fields for Tautulli stay a number or a text now when they were empty.
 - **A new Sonarr server can be added.** SeerrCtrl sent an empty language profile with it, which Seerr refuses.
+- A Radarr or Sonarr server that was set up with an older Seerr shows the switches that came later: the scan, no search on adding, and tags with the user's name. One is only sent when you touch it.
+- Four settings of the notifications have a readable name: the role ID, the language, the recipient's language and the public logo.
 - In the light theme, a switch that is on is easier to see: it has a darker colour.
 - **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. SeerrCtrl has the same kind of panel; a narrow strip above it stays free now.
 
