@@ -608,6 +608,7 @@ private fun GeneralSettings(id: Int) {
                     ),
                     choices = mapOf("discoverRegion" to regionChoices, "streamingRegion" to regionChoices, "originalLanguage" to langChoices),
                     order = listOf("username", "email", "discordId", "discoverRegion", "streamingRegion", "originalLanguage"),
+                    also = listOf("discoverRegion", "streamingRegion", "originalLanguage", "watchlistSyncMovies", "watchlistSyncTv"),
                 ),
             )
             SaveBar(state, act.busy) {
@@ -689,10 +690,16 @@ private fun NotificationSettings(id: Int) {
                 FormSpec(
                     hide = setOf("emailEnabled", "discordEnabled", "telegramEnabled", "webPushEnabled", "notificationTypes", "telegramBotUsername", "discordEnabledTypes", "discordIds"),
                     labels = mapOf("pgpKey" to App.str(R.string.pgp_public_key_email), "telegramChatId" to App.str(R.string.telegram_chat_id), "telegramMessageThreadId" to App.str(R.string.telegram_thread_id),
-                        "telegramSendSilently" to App.str(R.string.telegram_send_silently), "pushoverSound" to App.str(R.string.pushover_sound)),
+                        "telegramSendSilently" to App.str(R.string.telegram_send_silently), "pushoverSound" to App.str(R.string.pushover_sound),
+                        "pushbulletAccessToken" to App.str(R.string.pushbullet_access_token), "pushoverApplicationToken" to App.str(R.string.pushover_application_token), "pushoverUserKey" to App.str(R.string.pushover_user_key)),
                     multiline = setOf("pgpKey"),
                     types = mapOf("pgpKey" to "string", "pushbulletAccessToken" to "string", "pushoverApplicationToken" to "string", "pushoverUserKey" to "string",
                         "pushoverSound" to "string", "telegramChatId" to "string", "telegramMessageThreadId" to "string", "telegramSendSilently" to "bool"),
+                    also = buildList {
+                        if (n.bool("emailEnabled")) add("pgpKey")
+                        addAll(listOf("pushbulletAccessToken", "pushoverApplicationToken", "pushoverUserKey", "pushoverSound"))
+                        if (n.bool("telegramEnabled")) addAll(listOf("telegramChatId", "telegramMessageThreadId", "telegramSendSilently"))
+                    },
                 ),
             )
             // Seerr keeps a list of Discord user IDs per user (discordIds) for @-mentions; the generic list field can't

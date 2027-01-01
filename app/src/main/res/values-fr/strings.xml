@@ -1066,4 +1066,10 @@
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
     <string name="sign_in_not_deleted">La connexion enregistrée est toujours sur ce téléphone : elle n\'a pas pu être supprimée, le plus souvent parce que le stockage est plein. Libérez de l\'espace, rouvrez SeerrCtrl et déconnectez-vous à nouveau.</string>
     <string name="error_change_redirected">Non effectué : le serveur a renvoyé cette modification vers une autre adresse (%1$s). Vérifiez l\'adresse du serveur dans SeerrCtrl.</string>
+    <string name="sign_in_with_username_and_password">Se connecter avec nom d\'utilisateur et mot de passe</string>
+    <string name="sign_in_with_an_access_token">Se connecter avec un jeton d\'accès</string>
+    <string name="pushbullet_access_token">Jeton d\'accès Pushbullet</string>
+    <string name="pushover_application_token">Jeton d\'application Pushover</string>
+    <string name="pushover_user_key">Clé utilisateur Pushover</string>
+    <string name="setting_not_set">Non défini</string>
 </resources>

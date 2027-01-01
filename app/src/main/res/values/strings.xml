@@ -1123,4 +1123,10 @@
     <string name="settings_unreadable_failed">That didn\'t work.</string>
     <string name="sign_in_not_deleted">The saved sign-in is still on this phone: it couldn\'t be deleted, usually because the storage is full. Free up some space, open SeerrCtrl again and sign out once more.</string>
     <string name="error_change_redirected">Not carried out: the server sent this change on to another address (%1$s). Check the server address in SeerrCtrl.</string>
+    <string name="sign_in_with_username_and_password">Sign in with username and password</string>
+    <string name="sign_in_with_an_access_token">Sign in with an access token</string>
+    <string name="pushbullet_access_token">Pushbullet access token</string>
+    <string name="pushover_application_token">Pushover application token</string>
+    <string name="pushover_user_key">Pushover user key</string>
+    <string name="setting_not_set">Not set</string>
 </resources>

@@ -115,6 +115,7 @@ import com.vknxworks.seerrctrl.ui.NavItem
 import com.vknxworks.seerrctrl.ui.NotificationTypeList
 import com.vknxworks.seerrctrl.ui.PermissionEditor
 import com.vknxworks.seerrctrl.ui.Pill
+import com.vknxworks.seerrctrl.ui.SettingKinds
 import com.vknxworks.seerrctrl.ui.SettingsSection
 import com.vknxworks.seerrctrl.ui.SheetHeader
 import com.vknxworks.seerrctrl.ui.Status
@@ -190,7 +191,8 @@ fun AdminSectionScreen(section: String) {
         section == "network" -> SettingsForm(stringResource(R.string.network), "/settings/network", networkSpec)
         section == "mediaserver" -> MediaServerSettings()
         section == "metadata" -> SettingsForm(stringResource(R.string.metadata), "/settings/metadatas", FormSpec(), method = "PUT")
-        section == "tautulli" -> SettingsForm(stringResource(R.string.tautulli), "/settings/tautulli", FormSpec(labels = mapOf("urlBase" to App.str(R.string.url_base), "externalUrl" to App.str(R.string.external_url)), types = mapOf("port" to "int")))
+        section == "tautulli" -> SettingsForm(stringResource(R.string.tautulli), "/settings/tautulli", FormSpec(labels = mapOf("urlBase" to App.str(R.string.url_base), "externalUrl" to App.str(R.string.external_url), "useSsl" to App.str(R.string.use_ssl), "apiKey" to App.str(R.string.api_key)),
+            types = mapOf("port" to "int"), also = listOf("hostname", "port", "useSsl", "urlBase", "apiKey", "externalUrl")))
         section == "services" -> ServicesScreen()
         section.startsWith("service:") -> {
             val (_, kind, id) = section.split(':').let { Triple(it[0], it.getOrElse(1) { "radarr" }, it.getOrElse(2) { "new" }) }
@@ -408,6 +410,7 @@ private fun MediaServerSettings() {
                         labels = mapOf("ip" to App.str(R.string.hostname_or_ip), "useSsl" to App.str(R.string.use_ssl), "urlBase" to App.str(R.string.url_base), "externalHostname" to App.str(R.string.external_url),
                             "jellyfinForgotPasswordUrl" to App.str(R.string.forgot_password_url), "webAppUrl" to App.str(R.string.web_app_url)),
                         readOnly = setOf("name"),
+                        also = if (key == "plex") listOf("webAppUrl") else emptyList(),
                     ),
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
@@ -564,6 +567,7 @@ private fun ServiceEditor(kind: String, id: Int?) {
                             "activeLanguageProfileId" to "int", "activeAnimeLanguageProfileId" to "int"),
                         choices = choices,
                         order = listOf("name", "hostname", "port", "useSsl", "apiKey", "baseUrl", "is4k", "isDefault"),
+                        also = listOf("baseUrl", "externalUrl") + if (kind == "sonarr") listOf("activeAnimeProfileId", "activeAnimeDirectory", "activeLanguageProfileId", "activeAnimeLanguageProfileId", "animeTags") else emptyList(),
                     ),
                 )
                 t?.objs("tags")?.takeIf { it.isNotEmpty() }?.let { tags ->
@@ -575,15 +579,14 @@ private fun ServiceEditor(kind: String, id: Int?) {
                 FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(enabled = state.complete && !act.busy, onClick = {
                         act.run(App.str(R.string.connected_to, label)) {
-                            val res = App.api.post("/settings/$kind/test", state.obj.without(listOf("id"))) as? JSONObject ?: JSONObject()
+                            val res = App.api.post("/settings/$kind/test", SettingKinds.serviceBody(state.obj)) as? JSONObject ?: JSONObject()
                             test = res
                             res.str("urlBase")?.let { if (state.get("baseUrl")?.toString().isNullOrEmpty()) state.set("baseUrl", it) }
                         }
                     }) { Text(stringResource(R.string.test)) }
                     Button(enabled = state.complete && !act.busy && (state.dirty || id == null), onClick = {
                         act.run(App.str(R.string.saved), onOk = { closeScreen() }) {
-                            // The number is in the address; in the body Seerr refuses it ("read-only").
-                            val body = state.obj.without(listOf("id"))
+                            val body = SettingKinds.serviceBody(state.obj)
                             if (id == null) App.api.post("/settings/$kind", body) else App.api.put("/settings/$kind/$id", body)
                         }
                     }) { Text(stringResource(R.string.save)) }
@@ -646,9 +649,11 @@ private fun NotificationAgentScreen(agent: String) {
     val act = rememberActions()
     val name = agents.firstOrNull { it.first == agent }?.second ?: agent
     val path = "/settings/notifications/$agent"
-    val load = rememberLoad(path) { App.api.obj(path) }
+    val load = rememberLoad(path) {
+        App.api.obj(path) to try { App.api.obj("/status").str("version").orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { "" }
+    }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground, modifier = Modifier.pulseBackground(), topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else BackBar(name, { nav.back() }) }) { pad ->
-        Loaded(load, Modifier.padding(pad)) { data ->
+        Loaded(load, Modifier.padding(pad)) { (data, version) ->
             val state = remember(data) { FormState(data) }
             Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().verticalScroll(rememberScrollState())) {
                 JsonFields(
@@ -664,8 +669,11 @@ private fun NotificationAgentScreen(agent: String) {
                             "pgpPassword" to App.str(R.string.pgp_password), "accessToken" to App.str(R.string.access_token), "channelTag" to App.str(R.string.channel_tag), "userToken" to App.str(R.string.user_key),
                             "botUsername" to App.str(R.string.bot_username), "botAvatarUrl" to App.str(R.string.bot_avatar_url), "enableMentions" to App.str(R.string.enable_mentions),
                             "messageThreadId" to App.str(R.string.thread_id), "supportVariables" to App.str(R.string.support_url_variables), "priority" to App.str(R.string.priority),
-                            "sound" to App.str(R.string.sound), "url" to App.str(R.string.server_url), "token" to App.str(R.string.application_token), "topic" to App.str(R.string.topic)),
+                            "sound" to App.str(R.string.sound), "url" to App.str(R.string.server_url), "token" to App.str(if (agent == "ntfy") R.string.access_token else R.string.application_token), "topic" to App.str(R.string.topic),
+                            "webhookThreadId" to App.str(R.string.thread_id), "username" to App.str(R.string.user), "password" to App.str(R.string.password),
+                            "authMethodUsernamePassword" to App.str(R.string.sign_in_with_username_and_password), "authMethodToken" to App.str(R.string.sign_in_with_an_access_token)),
                         multiline = setOf("pgpPrivateKey", "jsonPayload"),
+                        also = SettingKinds.agentAlso(agent, version),
                     ),
                 )
                 SheetHeader(stringResource(R.string.send_notifications_for))

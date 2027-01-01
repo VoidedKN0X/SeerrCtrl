@@ -47,24 +47,29 @@ data class FormSpec(
     val help: Map<String, String> = emptyMap(),
     val hide: Set<String> = emptySet(),
     val readOnly: Set<String> = emptySet(),
-    /** Fields whose value can be null: "int", "string" or "bool". */
+    /** Fields whose value can be null: "int", "string", "bool" or "intlist". */
     val types: Map<String, String> = emptyMap(),
     val choices: Map<String, List<Pair<String, String>>> = emptyMap(),
     val multiline: Set<String> = emptySet(),
     /** Fields listed here come first, in this order. */
     val order: List<String> = emptyList(),
+    /** Shown also when the answer leaves them out (Seerr does while they aren't set), and only sent with a value. */
+    val also: List<String> = emptyList(),
 )
 
 /** An editable copy of a JSON object. Edits bump [version] so Compose redraws. */
 class FormState(initial: JSONObject) {
     var obj: JSONObject = initial.deepCopy()
         private set
+
+    /** What the server has, as far as known: read, or last saved. */
+    private var there: JSONObject = initial.deepCopy()
     var version by mutableIntStateOf(0)
         private set
     var dirty by mutableStateOf(false)
         private set
 
-    fun reset(o: JSONObject) { obj = o.deepCopy(); version++; dirty = false; unfinished.clear() }
+    fun reset(o: JSONObject) { obj = o.deepCopy(); there = o.deepCopy(); version++; dirty = false; unfinished.clear() }
 
     /** Fields whose text can't be saved: an emptied port, a lone minus. What the server has stays in [obj] meanwhile. */
     private val unfinished = mutableStateMapOf<String, Boolean>()
@@ -72,10 +77,25 @@ class FormState(initial: JSONObject) {
 
     fun unfinished(path: String) { unfinished[path] = true }
 
-    fun get(path: String): Any? {
-        var cur: Any? = obj
+    fun get(path: String): Any? = at(obj, path).takeIf { it != JSONObject.NULL }
+
+    private fun at(o: JSONObject, path: String): Any? {
+        var cur: Any? = o
         for (p in path.split('.')) cur = (cur as? JSONObject)?.opt(p)
-        return if (cur == JSONObject.NULL) null else cur
+        return cur
+    }
+
+    /** Whether the server has nothing at [path]. */
+    fun hasNothing(path: String): Boolean = at(there, path).let { it == null || it == JSONObject.NULL }
+
+    /** From a field: what the server left out stays left out while nothing is filled in. */
+    fun put(path: String, value: Any?) {
+        val empty = value == null || value == "" || value is JSONArray && value.length() == 0
+        if (!empty || at(there, path) != null) return set(path, value)
+        val parent = if ('.' in path) at(obj, path.substringBeforeLast('.')) as? JSONObject else obj
+        parent?.remove(path.substringAfterLast('.'))
+        unfinished.remove(path)
+        version++; dirty = true
     }
 
     fun set(path: String, value: Any?) {
@@ -89,7 +109,7 @@ class FormState(initial: JSONObject) {
         version++; dirty = true
     }
 
-    fun saved() { dirty = false }
+    fun saved() { there = obj.deepCopy(); dirty = false }
 
     /** The server changed [path], if this form has it. What is typed and not saved stays, and there is nothing more to save than before. */
     fun fromServer(path: String, value: Any?) {
@@ -111,7 +131,7 @@ private val SECRET = Regex("(?i)((?<!by)pass|password|secret|token|apikey|api_ke
 fun JsonFields(state: FormState, spec: FormSpec = FormSpec(), prefix: String = "") {
     state.version // subscribe
     val o = (if (prefix.isEmpty()) state.obj else state.get(prefix) as? JSONObject) ?: return
-    val keys = o.keys().asSequence().toList()
+    val keys = o.keys().asSequence().toList().let { k -> k + spec.also.filter { it.substringBeforeLast('.', "") == prefix }.map { it.substringAfterLast('.') }.filter { it !in k } }
     val ordered = spec.order.mapNotNull { k -> k.removePrefix(if (prefix.isEmpty()) "" else "$prefix.").takeIf { it in keys && !it.contains('.') } } +
         keys.filter { k -> (if (prefix.isEmpty()) k else "$prefix.$k") !in spec.order }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -132,17 +152,18 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
     val value = if (raw == JSONObject.NULL) null else raw
     val choices = spec.choices[path] ?: spec.choices[key]
 
+    val kind = SettingKinds.of(key, value, forced)
     when {
         choices != null -> {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Dropdown(label, choices, value?.toString() ?: "", enabled = !ro) { v ->
                     val asInt = (value is Number || forced == "int") && v.toIntOrNull() != null
-                    state.set(path, if (asInt) v.toInt() else v)
+                    state.put(path, if (asInt) v.toInt() else v)
                 }
                 help?.let { HelpText(it) }
             }
         }
-        value is Boolean || forced == "bool" -> {
+        kind == SettingKind.SWITCH -> {
             val b = value as? Boolean ?: false
             ListItem(
                 headlineContent = { Text(label) },
@@ -151,44 +172,50 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
         }
-        value is JSONObject -> {
+        kind == SettingKind.GROUP -> {
             Text(
                 label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 2.dp),
             )
             JsonFields(state, spec, path)
         }
-        value is JSONArray -> {
-            val objects = (0 until value.length()).any { value.opt(it) is JSONObject || value.opt(it) is JSONArray }
+        kind == SettingKind.LIST -> {
+            val list = value as? JSONArray ?: JSONArray()
+            val objects = (0 until list.length()).any { list.opt(it) is JSONObject || list.opt(it) is JSONArray }
             if (objects) {
                 ListItem(
                     headlineContent = { Text(label) },
-                    supportingContent = { Text(stringResource(R.string.entries_edit_in_the_web_ui, value.length())) },
+                    supportingContent = { Text(stringResource(R.string.entries_edit_in_the_web_ui, list.length())) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
             } else {
-                val numeric = value.length() > 0 && value.opt(0) is Number || forced == "intlist"
-                val text = (0 until value.length()).joinToString(", ") { value.opt(it).toString() }
+                val numeric = list.length() > 0 && list.opt(0) is Number || forced == "intlist"
+                val text = (0 until list.length()).joinToString(", ") { list.opt(it).toString() }
                 TypedInput(
                     state, path, label, help, text, ro, number = false,
                     taken = { !numeric || TypedNumbers.mayBeList(it) },
                     worth = { if (numeric) TypedNumbers.list(it) else TypedNumbers.words(it) },
-                ) { state.set(path, JSONArray(it)) }
+                ) { state.put(path, JSONArray(it)) }
             }
         }
-        value is Number || forced == "int" || forced == "number" -> {
+        kind == SettingKind.NUMBER -> {
             val text = when (value) {
                 null -> ""
                 is Double -> if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
                 else -> value.toString()
             }
-            // Only a number that is known to be optional may be left empty.
+            // Only a number that is known to be optional, or that the server has nothing for, may be left empty.
             TypedInput(
                 state, path, label, help, text, ro, number = true,
                 taken = TypedNumbers::mayBeOne, worth = TypedNumbers::one,
-                finished = { TypedNumbers.one(it) != null || it.isEmpty() && forced != null },
-            ) { state.set(path, it) }
+                finished = { TypedNumbers.one(it) != null || it.isEmpty() && (forced != null || state.hasNothing(path)) },
+            ) { state.put(path, it) }
         }
+        kind == SettingKind.UNSET -> ListItem(
+            headlineContent = { Text(label) },
+            supportingContent = { Text(stringResource(R.string.setting_not_set)) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
         else -> {
             TextInput(
                 label, help, value?.toString() ?: "", ro,
@@ -196,7 +223,7 @@ private fun JsonField(state: FormState, spec: FormSpec, path: String, key: Strin
                 secret = SECRET.containsMatchIn(key) && !key.contains("Enabled") && !key.endsWith("Id"),
                 number = false,
                 email = key.contains("email", ignoreCase = true),
-            ) { state.set(path, it) }
+            ) { state.put(path, it) }
         }
     }
 }
